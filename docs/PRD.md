@@ -19,9 +19,9 @@ Trong quy trình tuyển dụng nhân sự truyền thống, chuyên viên tuy�
 **TalentScout** là nền tảng quản trị tuyển dụng và sàng lọc ứng viên thông minh thế hệ mới, ứng dụng Xử lý Ngôn ngữ Tự nhiên (NLP), So khớp Ngữ nghĩa (Semantic Vector Matching) và Trí tuệ Nhân tạo Minh bạch (Explainable AI - XAI):
 - **Tự động hóa bóc tách (Resume Parser)**: Trích xuất thông tin kỹ năng, kinh nghiệm, bằng cấp từ CV (.pdf, .docx) trong thời gian dưới 3 giây.
 - **LLM-based Screening & XAI**: Sử dụng Large Language Models (như GPT-4, Claude 3.5, Gemini) với bộ prompt kỹ thuật cao để đối chiếu sâu toàn bộ CV với Bản mô tả công việc (Job Description - JD), chấm điểm tương thích (Match Score), giải trình lý do (Điểm mạnh, Lỗ hổng kỹ năng, Câu hỏi cần phỏng vấn).
-- **Quy trình trực quan Kanban**: Quản trị vòng đời ứng viên 5 giai đoạn (`Applied` → `Screened` → `Interview` → `Offer` → `Rejected`).
-- **Chế độ Tuyển dụng Ẩn danh (Blind Mode)**: Tự động mã hóa thông tin định danh cá nhân (PII), avatar trung tính nhằm ngăn ngừa hoàn toàn thiên vị vô thức.
-- **Tự động sinh email cá nhân hóa (AI Outreach)**: Tạo thư mời phỏng vấn hoặc thư từ chối mang tính xây dựng, phù hợp với năng lực thực tế của từng ứng viên chỉ với 1 cú nhấp chuột.
+- **Quy trình trực quan Kanban**: Quản trị vòng đời ứng viên 7 giai đoạn (`applied` → `ai_screened` → `recruiter_review` → `interview` → `offer` → `hired` / `rejected`).
+- **Chế độ Tuyển dụng Ẩn danh (Blind Mode)**: Tự động mã hóa thông tin định danh cá nhân (PII) thành `Candidate #TSC-XXXX` nhằm ngăn ngừa hoàn toàn thiên vị vô thức.
+- **Soạn thảo email cá nhân hóa & Safe Outbox (AI Outreach)**: Chuẩn bị bản thảo thư mời phỏng vấn hoặc thư từ chối mang tính xây dựng lưu trong `public.email_outbox` (phê duyệt Human-in-the-Loop, không tự động gửi mail khi chưa xác nhận).
 
 ### 1.3. Mục Tiêu Chiến Lược & Kết Quả Then Chốt (OKRs)
 
@@ -228,9 +228,9 @@ Scenario: Bật chế độ Blind Mode
 | **FR-02** | **Bóc Tách Hồ Sơ Thông Minh (Multi-format Ingestion)** | **Must-Have** | Tiếp nhận tệp (.pdf, .docx $\le 10$MB). Tự động bóc tách cấu trúc, làm sạch văn bản, trích xuất thực thể NER (Kỹ năng, Kinh nghiệm, Bằng cấp) trong thời gian $< 3.0$ giây. |
 | **FR-03** | **Động Cơ Chấm Điểm So Khớp Ngữ Nghĩa (Matching Core)** | **Must-Have** | Tính chỉ số phù hợp tổng hợp (Overall Match Score 0 - 100%) theo công thức trọng số kết hợp độ tương đồng vector ngữ nghĩa Cosine. Phạt trừ 25% điểm kỹ năng nếu thiếu Mandatory Skills. |
 | **FR-04** | **Báo Cáo Minh Bạch Hóa AI (XAI Synthesis)** | **Must-Have** | Trả về cấu trúc JSON nghiêm ngặt: Kỹ năng trùng khớp, Lỗ hổng kỹ năng, Điểm mạnh, Câu hỏi phỏng vấn đào sâu, và nhãn phân loại (`STRONG_HIRE`, `INTERVIEW`, `CONSIDER`, `NOT_MATCH`). |
-| **FR-05** | **Quản Trị Quy Trình Tuyển Dụng (Kanban Board)** | **Must-Have** | Giao diện kéo thả tương tác 5 giai đoạn (*Applied* $\rightarrow$ *Screened* $\rightarrow$ *Interview* $\rightarrow$ *Offer* $\rightarrow$ *Rejected*). Cập nhật trạng thái tức thì qua API và lưu Audit Log. |
-| **FR-06** | **Chế Độ Tuyển Dụng Ẩn Danh (Blind Screening)** | **Should-Have** | Công tắc 1-chạm che giấu Tên thật, Ảnh, Giới tính, Năm sinh, Trường học; thay bằng mã định danh trung tính (ví dụ: `Candidate #TSC-9481`) ngăn chặn thiên vị vô thức. |
-| **FR-07** | **Trình Sinh Email Giao Tiếp AI Tự Động (AI Outreach)** | **Should-Have** | Generative AI tự động soạn thảo thư mời phỏng vấn hoặc thư từ chối mang tính xây dựng cá nhân hóa dựa trên dữ liệu đánh giá thực tế của ứng viên; hỗ trợ chỉnh sửa và gửi qua SMTP. |
+| **FR-05** | **Quản Trị Quy Trình Tuyển Dụng (Kanban Board)** | **Must-Have** | Giao diện kéo thả tương tác 7 giai đoạn (*applied* $\rightarrow$ *ai_screened* $\rightarrow$ *recruiter_review* $\rightarrow$ *interview* $\rightarrow$ *offer* $\rightarrow$ *hired* / *rejected*). Chuyển sang *interview* hoặc *rejected* bắt buộc mở modal phê duyệt thư trước khi lưu trạng thái. |
+| **FR-06** | **Chế Độ Tuyển Dụng Ẩn Danh (Blind Screening)** | **Should-Have** | Công tắc ẩn danh che giấu Họ tên, Email, SĐT; thay bằng mã định danh trung tính (ví dụ: `Candidate #TSC-XXXX`) đồng bộ trên Dashboard, Danh sách ứng viên, Kanban và Outbox. |
+| **FR-07** | **Trình Soạn Thảo Email Phản Hồi (Safe Outreach Outbox)** | **Should-Have** | Tự động tạo bản thảo thư mời phỏng vấn hoặc thư từ chối xây dựng dựa trên bằng chứng đối chiếu kỹ năng; bảo toàn chỉnh sửa của Recruiter và lưu an toàn vào `public.email_outbox` (không tự động gửi SMTP). |
 | **FR-08** | **Bộ Lọc, Tìm Kiếm & Giám Sát Công Bằng** | **Could-Have** | Lọc theo thanh trượt điểm số, từ khóa kỹ năng, sắp xếp danh sách và biểu đồ giám sát chỉ số phân bổ công bằng Disparate Impact Ratio (DIR). |
 
 ---
@@ -334,29 +334,30 @@ $$S_{\text{overall}} = w_{\text{skill}} \cdot S_{\text{skill}} + w_{\text{exp}} 
 Để đảm bảo phạm vi phát triển tập trung và chất lượng cho phiên bản MVP này, các tính năng sau đây được **loại trừ (Out of Scope)**:
 - **Tự động đồng bộ lịch phỏng vấn hai chiều với Google Calendar / Outlook**: Hệ thống chỉ sinh nội dung gợi ý thời gian phỏng vấn trong email; việc xác nhận lịch họp và gửi link Google Meet/Zoom do Recruiter và ứng viên tự thỏa thuận.
 - **Tự động thực hiện video interview hoặc nhận diện nét mặt ứng viên bằng AI**: Không áp dụng AI phân tích cảm xúc hoặc video call tự động để tránh các rủi ro pháp lý và đạo đức AI.
-- **Cổng thông tin tự nộp đơn công khai dành riêng cho ứng viên (Public Career Portal)**: Phiên bản hiện tại tập trung cho đội ngũ tuyển dụng nội bộ (Recruiter/Hiring Manager upload CV trực tiếp hoặc qua ingestion API).
-- **Tích hợp tính lương, bảo hiểm và Onboarding nhân sự chuyên sâu**: TalentScout dừng lại ở giai đoạn chấp thuận tuyển dụng (`Offer`), không đóng vai trò là phần mềm HRM toàn diện.
-- **Hỗ trợ định dạng CV âm thanh/video hoặc CV quét ảnh chất lượng cực thấp không có OCR layer**: Chỉ hỗ trợ các tệp PDF và DOCX chứa text tiêu chuẩn.
+- **Tích hợp tính lương, bảo hiểm và Onboarding nhân sự chuyên sâu**: TalentScout dừng lại ở giai đoạn chấp thuận tuyển dụng (`Offer` / `Hired`), không đóng vai trò là phần mềm HRM toàn diện.
+- **Gửi email SMTP trực tiếp ra ngoài trong bản demo**: Mọi bản thảo thư được lưu an toàn tại bảng `public.email_outbox` và thư mục xem trước để tránh gửi nhầm thư thực tế khi kiểm thử.
+- **Hỗ trợ định dạng CV âm thanh/video hoặc CV quét ảnh chất lượng cực thấp không có OCR layer**: Hỗ trợ PDF/DOCX chứa văn bản (`.pdf`, `.docx`, `.doc`, tối đa 50MB); PDF scan dưới 25 từ sẽ được phát hiện và báo mã `SCANNED_PDF_NO_OCR` thay vì suy diễn nội dung.
 
 ---
 
-## 8. Kiến Trúc Kỹ Thuật & Thiết Kế Giao Diện (Architecture & UI Design)
+## 8. Kiến Trúc Kỹ Thuật & Thiết Kế Giao Diện Thực Tế (Implemented Architecture & UI Design)
 
-### 8.1. Kiến Trúc Tổng Thể (Full-Stack Architecture)
+### 8.1. Kiến Trúc Tổng Thể Đang Vận Hành (Full-Stack Next.js + Supabase + Python CLI)
 ```
-[ Frontend: ATS Studio (HTML5 / Vanilla CSS / Modern JS) ]
+[ Frontend: Next.js 14 App Router + React 18 + TypeScript + Tailwind CSS ]
+      │  (Middleware Auth + Cross-role Guard)
+      ├── /careers/* & /candidate/*  (Public Career Portal & Candidate Self-Service)
+      └── /dashboard, /jobs, /candidates, /kanban, /outbox (Recruiter ATS Studio)
       │
-      │ REST API / JSON
-      ▼
-[ Backend: FastAPI Web Service ]
-      ├── 1. Ingestion & File Parser (PyMuPDF / python-docx)
-      ├── 2. NLP Entity Extraction (Spacy NER + ESCO Taxonomy)
-      ├── 3. Hybrid Matcher (Composite Weighted Scoring Engine)
-      ├── 4. Prompt Orchestrator & LLM Client (OpenAI / Gemini / Claude)
-      ├── 5. PII Masking Engine (Blind Screening Mode)
-      ├── 6. Database Layer (SQLite / PostgreSQL with pgvector)
-      └── 7. Email Templating & Outreach Service
+      ▼ Next.js API Route Handlers (/api/* + verifyServerSession)
+      ├── 1. Supabase Auth, PostgreSQL & RLS Multi-tenant Policies
+      ├── 2. Supabase Private Storage ('resumes' bucket + 900s Signed URLs)
+      ├── 3. Python CLI Parser (parse_cli.py -> PyMuPDF / python-docx / Anti-Injection)
+      ├── 4. Deterministic Skill Matcher (skill-matcher.ts + XAI Evidence)
+      ├── 5. PII Masking Engine (Blind Screening #TSC-XXXX)
+      └── 6. Safe Email Outbox Service (public.email_outbox)
 ```
+> *(Ghi chú: Thư mục `backend/` còn lưu trữ kiến trúc FastAPI tham khảo cho hướng mở rộng Microservices tương lai; ở bản sản phẩm đang chạy, lõi Python được tích hợp trực tiếp qua `parse_cli.py`).*
 
 ### 8.2. Kỹ Thuật Prompt Engineering Chống Ảo Giác
 - Áp dụng kỹ thuật **Few-Shot CoT (Chain-of-Thought)**: Hướng dẫn LLM từng bước:

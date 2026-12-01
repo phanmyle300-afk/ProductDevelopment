@@ -40,7 +40,7 @@ graph TD
 - **Họ tên**: Nguyễn Thùy Linh (29 tuổi, TP.HCM).
 - **Mục tiêu**: Sàng lọc 200+ hồ sơ mỗi tuần cho các vị trí kỹ thuật cấp cao; không để sót ứng viên giỏi; duy trì tỷ lệ phản hồi email 100%.
 - **Điểm nghẽn (Pain points)**: Kiệt sức vì đọc CV thủ công lặp đi lặp lại; mất thời gian viết từng email từ chối; bị cấp quản lý phàn nàn vì tiến độ chậm.
-- **Kỳ vọng giao diện**: Bảng Kanban 5 giai đoạn trực quan, thanh trượt lọc điểm nhanh, nút bấm gửi email tự động hàng loạt chỉ trong 1 cú click.
+- **Kỳ vọng giao diện**: Bảng Kanban 7 giai đoạn trực quan, bộ lọc theo tin tuyển dụng, nút chuyển Blind Screening tức thì và Modal soạn thảo thư phản hồi bảo toàn nội dung tự chỉnh (lưu vào Safe Outbox).
 
 ### Persona 2: Trưởng Nhóm Kỹ Thuật (Engineering Manager / Tech Lead)
 - **Họ tên**: Trần Minh Hoàng (35 tuổi, Hà Nội).
@@ -76,13 +76,13 @@ graph TD
     Toolbar --> Sliders[Min Score Slider 0-100%]
     Toolbar --> Dropdowns[Verdict Filter, Qualification Filter, Email Status Filter, Sort]
 
-    Views --> KanbanView[View 1: 5-Stage Kanban Board<br/>Applied | Screened | Interview | Offer | Rejected]
-    Views --> TableView[View 2: Dense Analytics Data Table<br/>Scores, Breakdown Chips, Statuses, Quick Actions]
+    Views --> KanbanView[View 1: 7-Stage Kanban Board<br/>Applied | AI Screened | Review | Interview | Offer | Hired | Rejected]
+    Views --> TableView[View 2: Candidate & Outbox Tables<br/>Scores, Parse Status, Blind Mode, Safe Drafts]
 
-    Modals --> ModalXAI[Modal 1: XAI Breakdown Report & Probing Questions]
-    Modals --> ModalEmail[Modal 2: Single AI Outreach Studio - Invite vs Reject]
-    Modals --> ModalBatch[Modal 3: Batch Auto-Email Dispatcher Engine]
-    Modals --> ModalUpload[Modal 4: Resume Ingestion & 4-Step OCR/NER Parser]
+    Modals --> ModalXAI[Modal 1: XAI Skill-Match Evidence & Raw CV]
+    Modals --> ModalEmail[Modal 2: AI Outreach Modal - Invite vs Reject + Safe Outbox]
+    Modals --> ModalBatch[Modal 3: Batch AI Screening per Job]
+    Modals --> ModalUpload[Modal 4: Candidate Public Apply & PyMuPDF Parser]
 ```
 
 ---
@@ -238,7 +238,9 @@ Trân trọng,
 +---------------------------------------------------------------------------------------------------------+
 ```
 
-### 6.3. Bảng Kanban 5 Giai Đoạn (5-Stage Kanban Board)
+### 6.3. Bảng Kanban 7 Giai Đoạn Thực Tế (Implemented 7-Stage Kanban & Sidebar Rút Gọn)
+
+> **Cập nhật triển khai thực tế:** Giao diện Recruiter được tinh gọn còn **5 mục Sidebar** (*Tổng quan, Việc làm, Ứng viên, Pipeline, Email nháp*) và Candidate Portal **3 mục** (*Việc làm, Đơn ứng tuyển, Hồ sơ*) với bảng màu sáng sạch (`#FAFAF8` / `#FFFFFF` / Teal `#0F766E`) nhằm tối ưu khả năng trình diễn trong 30 giây, thay thế bản nháp Dark Glassmorphism ban đầu. Bảng Kanban vận hành 7 cột chuẩn khớp ràng buộc DB (`applied`, `ai_screened`, `recruiter_review`, `interview`, `offer`, `hired`, `rejected`).
 
 ```
 +---------------------------------------------------------------------------------------------------------+

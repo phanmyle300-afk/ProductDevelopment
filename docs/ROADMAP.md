@@ -66,10 +66,10 @@ $$\text{DIR} = \frac{\text{Selection Rate of Protected Group}}{\text{Selection R
 - **Quy Tắc Xử Lý**: Nếu chỉ số $\text{DIR} < 0.80$, hệ thống tự động cảnh báo nguy cơ thiên vị đến Quản trị viên và tạm dừng việc tự động đề xuất trên tập dữ liệu tương ứng cho đến khi mô hình được hiệu chuẩn lại.
 
 ### Ma Trận Quy Tắc Nghiệp Vụ (Business Rules):
-- **BR-01 (Auto-Shortlist)**: Điểm $\ge 80\%$ và đủ kỹ năng bắt buộc $\rightarrow$ Nhãn `STRONG_HIRE`.
-- **BR-02 (Critical Deficiency)**: Thiếu kỹ năng bắt buộc $\rightarrow$ Giảm trừ 25% điểm kỹ năng.
-- **BR-03 (Blind Enactment)**: Bật Blind Mode $\rightarrow$ Xóa/băm mã hóa PII khỏi giao diện phỏng vấn.
-- **BR-04 (No Ghosting)**: Ứng viên bị từ chối quá 24 giờ $\rightarrow$ Tự động xếp hàng email góp ý mang tính xây dựng.
+- **BR-01 (Gợi Ý Đánh Giá — Human-in-the-Loop):** Điểm $\ge 80\%$ và đủ kỹ năng bắt buộc được gắn nhãn gợi ý cao; **AI không bao giờ tự động loại (`auto-reject`)** hoặc tự chuyển vòng phỏng vấn khi chưa có xác nhận của Recruiter.
+- **BR-02 (Critical Deficiency):** Thiếu kỹ năng bắt buộc $\rightarrow$ trừ điểm kỹ năng tương ứng theo tỷ lệ kỹ năng bắt buộc đạt được và hiển thị cảnh báo thiếu minh chứng văn bản.
+- **BR-03 (Blind Enactment):** Bật Blind Mode $\rightarrow$ ẩn họ tên/email/SĐT bằng mã `Candidate #TSC-XXXX` trên Dashboard, Danh sách ứng viên, Kanban và Outbox.
+- **BR-04 (No Ghosting — Safe Outbox):** Khi Recruiter kéo ứng viên sang `interview` hoặc `rejected`, hệ thống mở modal soạn bản thảo thư mời / thư từ chối xây dựng và lưu vào `public.email_outbox` (không tự động gửi SMTP khi chưa duyệt).
 
 ---
 
