@@ -167,3 +167,83 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const { supabase, auth } = await verifyServerSession(req);
+    if (!auth.isAuthenticated) {
+      return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
+    }
+
+    if (auth.role === "candidate") {
+      return NextResponse.json(
+        { error: "Ứng viên không được phép cập nhật đánh giá phỏng vấn." },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const { interviewId, status, feedback } = body;
+
+    if (!interviewId || typeof interviewId !== "string") {
+      return NextResponse.json({ error: "Thiếu interviewId." }, { status: 400 });
+    }
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from("interviews")
+      .select("id, application_id")
+      .eq("id", interviewId)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Không tìm thấy lịch phỏng vấn." }, { status: 404 });
+    }
+
+    if (existing.application_id) {
+      const accessCheck = await canAccessApplication(supabase, auth, existing.application_id);
+      if (!accessCheck.allowed) {
+        return NextResponse.json(
+          { error: accessCheck.reason || "Bạn không có quyền cập nhật lịch phỏng vấn này." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const nextStatus = status || "completed";
+    let { data: updated, error: updateErr } = await supabase
+      .from("interviews")
+      .update({
+        status: nextStatus,
+        ...(feedback !== undefined ? { feedback } : {}),
+      })
+      .eq("id", interviewId)
+      .select()
+      .single();
+
+    // Fallback if schema doesn't expose a 'feedback' column on interviews
+    if (updateErr && feedback !== undefined) {
+      const retry = await supabase
+        .from("interviews")
+        .update({ status: nextStatus })
+        .eq("id", interviewId)
+        .select()
+        .single();
+      updated = retry.data;
+      updateErr = retry.error;
+    }
+
+    if (updateErr) {
+      return NextResponse.json(
+        { error: `Lỗi cập nhật đánh giá phỏng vấn: ${updateErr.message}` },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true, interview: updated });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Lỗi cập nhật lịch phỏng vấn" },
+      { status: 500 }
+    );
+  }
+}

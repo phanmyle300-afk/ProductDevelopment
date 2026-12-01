@@ -51,7 +51,26 @@ export default function AnalyticsPage() {
   const funnelData = stats?.funnelStages || [];
 
   const handleExportCSV = () => {
-    alert("Đang chuẩn bị file CSV báo cáo phễu tuyển dụng...");
+    const rows: string[][] = [
+      ["Chỉ số / Giai đoạn", "Số lượng", "Tỷ lệ"],
+      ["Tổng hồ sơ tiếp nhận", String(totalApps), "100%"],
+      ["Vị trí đang mở tuyển", String(totalJobs), ""],
+      ["Ứng viên vòng phỏng vấn", String(totalInterviews), totalApps > 0 ? `${Math.round((totalInterviews / totalApps) * 100)}%` : "0%"],
+      ["Đề xuất nhận việc (Offer)", String(totalOffers), totalApps > 0 ? `${Math.round((totalOffers / totalApps) * 100)}%` : "0%"],
+      ...funnelData.map((f: any) => [String(f.label || ""), String(f.count ?? 0), String(f.percent || "0%")]),
+    ];
+
+    const escapeCsv = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const csvContent = "\uFEFF" + rows.map((r) => r.map(escapeCsv).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `talentscout-analytics-${timeRange}-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (

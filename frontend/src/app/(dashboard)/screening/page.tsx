@@ -130,9 +130,9 @@ export default function ScreeningResultsPage() {
             <span>Blind Screening: {isBlindMode ? "BẬT" : "TẮT"}</span>
           </button>
 
-          <Link href="/candidates/upload">
+          <Link href="/jobs">
             <Button variant="primary" size="md" icon={<Play size={14} />}>
-              Thêm & Sàng Lọc CV
+              Quản Lý Tin & Sàng Lọc
             </Button>
           </Link>
         </div>
@@ -186,11 +186,11 @@ export default function ScreeningResultsPage() {
         <EmptyState
           icon={<Sparkles size={24} />}
           title="Chưa có ứng viên nào được chấm điểm AI sàng lọc"
-          description="Hệ thống chưa có hồ sơ nào hoàn thành chấm điểm AI. Hãy tải lên CV và gán với tin tuyển dụng để xem bảng xếp hạng tương thích."
+          description="Hệ thống chưa có hồ sơ nào hoàn thành chấm điểm AI. Hãy vào từng tin tuyển dụng để chạy Sàng lọc hàng loạt bằng AI."
           action={
-            <Link href="/candidates/upload">
+            <Link href="/jobs">
               <Button variant="primary" size="sm">
-                Tải lên hồ sơ CV
+                Đến Danh Sách Việc Làm
               </Button>
             </Link>
           }

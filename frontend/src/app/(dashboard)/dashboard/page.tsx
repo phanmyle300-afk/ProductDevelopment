@@ -25,6 +25,7 @@ import { getUserSession, UserSession } from "@/lib/auth-storage";
 
 export default function DashboardPage() {
   const [session, setSession] = useState<UserSession | null>(null);
+  const [isBlindMode, setIsBlindMode] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [stats, setStats] = useState<any>({
@@ -38,11 +39,11 @@ export default function DashboardPage() {
     activeJobs: [],
   });
 
-  const loadStats = async () => {
+  const loadStats = async (blind: boolean = isBlindMode) => {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/dashboard/stats");
+      const res = await fetch(`/api/dashboard/stats?blind=${blind}`);
       if (!res.ok) {
         throw new Error("Không thể tải số liệu tổng quan.");
       }
@@ -58,8 +59,36 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setSession(getUserSession());
-    loadStats();
+    let initialBlind = true;
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") {
+        initialBlind = false;
+        setIsBlindMode(false);
+      }
+    } catch {}
+    loadStats(initialBlind);
+
+    const handleBlindSync = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") {
+        setIsBlindMode(detail);
+        loadStats(detail);
+      }
+    };
+    window.addEventListener("ts-blind-mode-changed", handleBlindSync);
+    return () => window.removeEventListener("ts-blind-mode-changed", handleBlindSync);
   }, []);
+
+  const toggleBlindMode = () => {
+    const next = !isBlindMode;
+    setIsBlindMode(next);
+    try {
+      localStorage.setItem("ts_blind_mode", String(next));
+    } catch {}
+    window.dispatchEvent(new CustomEvent("ts-blind-mode-changed", { detail: next }));
+    loadStats(next);
+  };
 
   const totalJobs = stats.kpis?.totalJobs ?? 0;
   const totalApps = stats.kpis?.totalApplications ?? 0;
@@ -108,7 +137,20 @@ export default function DashboardPage() {
         description={`Chào mừng trở lại${session?.fullName ? `, ${session.fullName}` : ""}. Nắm bắt tiến độ và hoạt động tuyển dụng trong 30 giây.`}
         actions={
           <div className="flex items-center gap-2">
-            <Link href="/jobs">
+            <button
+              type="button"
+              onClick={toggleBlindMode}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                isBlindMode
+                  ? "bg-[#F0FDFA] border-[#CCFBF1] text-[#0F766E]"
+                  : "bg-white border-[#E5E5E0] text-[#6B6B66] hover:bg-[#FAFAF8]"
+              }`}
+              title="Ẩn danh PII theo chuẩn Blind Screening"
+            >
+              <Shield size={13} className={isBlindMode ? "text-[#0F766E]" : "text-[#6B6B66]"} />
+              <span>{isBlindMode ? "Blind Mode: BẬT" : "Blind Mode: TẮT"}</span>
+            </button>
+            <Link href="/jobs?create=true">
               <Button variant="primary" size="sm" icon={<Plus size={13} />}>
                 Tạo Tin Tuyển Dụng
               </Button>
@@ -172,7 +214,7 @@ export default function DashboardPage() {
           <div className="p-6 text-center text-xs text-[#B91C1C] space-y-2">
             <AlertCircle size={20} className="mx-auto" />
             <p>{error}</p>
-            <Button variant="outline" size="sm" onClick={loadStats}>
+            <Button variant="outline" size="sm" onClick={() => loadStats(isBlindMode)}>
               Thử lại
             </Button>
           </div>

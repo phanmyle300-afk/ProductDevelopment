@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -33,8 +33,39 @@ export default function NotificationsPage() {
   const [filter, setFilter] = useState<string>("all");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
-  const markAllAsRead = () => {
+  useEffect(() => {
+    async function loadNotifications() {
+      try {
+        const res = await fetch("/api/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          const items: NotificationItem[] = (data.notifications || []).map((n: any) => ({
+            id: n.id,
+            category: (["screening", "interview", "compliance", "system"].includes(n.type) ? n.type : "system") as NotificationItem["category"],
+            title: n.title || "Thông báo hệ thống",
+            content: n.message || n.content || "",
+            time: n.created_at ? new Date(n.created_at).toLocaleString("vi-VN") : "Gần đây",
+            isRead: !!n.is_read,
+            linkUrl: n.link_url || "/dashboard",
+          }));
+          setNotifications(items);
+        }
+      } catch (err) {
+        console.error("Lỗi nạp thông báo:", err);
+      }
+    }
+    loadNotifications();
+  }, []);
+
+  const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAll: true }),
+      });
+    } catch {}
   };
 
   const filtered = notifications.filter((n) => {

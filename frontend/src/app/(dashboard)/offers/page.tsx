@@ -42,8 +42,14 @@ export default function OffersPage() {
   const [selectedOffer, setSelectedOffer] = useState<OfferItem | null>(null);
   const [offers, setOffers] = useState<OfferItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") setIsBlindMode(false);
+    } catch {}
     async function loadData() {
       try {
         setLoading(true);
@@ -76,19 +82,37 @@ export default function OffersPage() {
     loadData();
   }, []);
 
-  const handleApprove = (offerId: string) => {
-    setOffers((prev) =>
-      prev.map((o) => {
-        if (o.id === offerId) {
-          return {
-            ...o,
-            status: "approved",
-            approvers: { ...o.approvers, finance: true, hiringManager: true },
-          };
-        }
-        return o;
-      })
-    );
+  const handleApprove = async (offerId: string) => {
+    setApprovingId(offerId);
+    setActionError(null);
+    try {
+      const res = await fetch("/api/offers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offerId, status: "approved" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Không thể phê duyệt offer.");
+      }
+
+      setOffers((prev) =>
+        prev.map((o) => {
+          if (o.id === offerId) {
+            return {
+              ...o,
+              status: "approved",
+              approvers: { ...o.approvers, finance: true, hiringManager: true },
+            };
+          }
+          return o;
+        })
+      );
+    } catch (err: any) {
+      setActionError(err?.message || "Lỗi khi phê duyệt offer.");
+    } finally {
+      setApprovingId(null);
+    }
   };
 
   return (
@@ -118,6 +142,11 @@ export default function OffersPage() {
       </div>
 
       {/* Metrics Row */}
+      {actionError && (
+        <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]">
+          {actionError}
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <Card padding="sm">
           <span className="text-xs text-[#6B6B66]">Chờ Phê Duyệt</span>
@@ -232,6 +261,7 @@ export default function OffersPage() {
                           <Button
                             variant="primary"
                             size="sm"
+                            loading={approvingId === offer.id}
                             onClick={() => handleApprove(offer.id)}
                           >
                             Phê Duyệt

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
   Bell, 
@@ -31,16 +31,56 @@ export default function CandidateNotificationsPage() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [filter, setFilter] = useState<"all" | "unread" | "interview">("all");
 
+  useEffect(() => {
+    async function loadNotifications() {
+      try {
+        const res = await fetch("/api/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          const items: NotificationItem[] = (data.notifications || []).map((n: any) => ({
+            id: n.id,
+            type: (["interview", "status", "offer", "system"].includes(n.type) ? n.type : "status") as NotificationItem["type"],
+            title: n.title || "Cập nhật hồ sơ",
+            description: n.message || n.content || "",
+            timestamp: n.created_at ? new Date(n.created_at).toLocaleString("vi-VN") : "Gần đây",
+            read: !!n.is_read,
+            actionUrl: n.link_url || "/candidate/applications",
+            actionText: "Xem chi tiết",
+            jobTitle: n.job_title || "TalentScout Careers",
+          }));
+          setNotifications(items);
+        }
+      } catch (err) {
+        console.error("Lỗi nạp thông báo ứng viên:", err);
+      }
+    }
+    loadNotifications();
+  }, []);
+
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAll: true }),
+      });
+    } catch {}
   };
 
-  const markAsRead = (id: string) => {
+  const markAsRead = async (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notificationId: id }),
+      });
+    } catch {}
   };
 
   const filteredNotifications = notifications.filter((n) => {

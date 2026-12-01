@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/Button";
 interface RealCandidateItem {
   applicationId: string;
   candidateId: string;
+  blindCode?: string;
   name: string;
   email: string;
   phone: string;
@@ -59,12 +60,43 @@ export default function CandidatesPage() {
   const [jobs, setJobs] = useState<JobOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isBlindMode, setIsBlindMode] = useState(true);
 
   // Filters
   const [search, setSearch] = useState("");
   const [jobFilter, setJobFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewingResumeId, setViewingResumeId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") {
+        setIsBlindMode(false);
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q");
+      if (qParam) setSearch(qParam);
+    } catch {}
+
+    const handleBlindSync = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") {
+        setIsBlindMode(detail);
+      }
+    };
+    window.addEventListener("ts-blind-mode-changed", handleBlindSync);
+    return () => window.removeEventListener("ts-blind-mode-changed", handleBlindSync);
+  }, []);
+
+  const toggleBlindMode = () => {
+    const next = !isBlindMode;
+    setIsBlindMode(next);
+    try {
+      localStorage.setItem("ts_blind_mode", String(next));
+    } catch {}
+    window.dispatchEvent(new CustomEvent("ts-blind-mode-changed", { detail: next }));
+  };
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -116,13 +148,17 @@ export default function CandidatesPage() {
     }
   };
 
-  // Filter in memory for search & status
+  // Filter in memory for search & status (never match hidden PII when Blind Mode is on)
   const filteredCandidates = candidates.filter((c) => {
+    const blindCode = c.blindCode || `Candidate #TSC-${(c.candidateId || "").replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase().padStart(8, "0")}`;
+    const qLower = search.toLowerCase().trim();
     const matchSearch =
-      !search ||
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.email.toLowerCase().includes(search.toLowerCase()) ||
-      c.jobTitle.toLowerCase().includes(search.toLowerCase());
+      !qLower ||
+      blindCode.toLowerCase().includes(qLower) ||
+      c.jobTitle.toLowerCase().includes(qLower) ||
+      (!isBlindMode &&
+        (c.name.toLowerCase().includes(qLower) ||
+          c.email.toLowerCase().includes(qLower)));
 
     const matchStatus = statusFilter === "all" || c.currentStage === statusFilter;
 
@@ -142,6 +178,20 @@ export default function CandidatesPage() {
         }
         actions={
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleBlindMode}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                isBlindMode
+                  ? "bg-[#F0FDFA] border-[#CCFBF1] text-[#0F766E]"
+                  : "bg-white border-[#E5E5E0] text-[#6B6B66] hover:bg-[#FAFAF8]"
+              }`}
+              title="Ẩn danh PII theo chuẩn Blind Screening"
+            >
+              <Shield size={13} className={isBlindMode ? "text-[#0F766E]" : "text-[#6B6B66]"} />
+              <span>{isBlindMode ? "Blind Mode: BẬT" : "Blind Mode: TẮT"}</span>
+            </button>
+
             <Button
               variant="outline"
               size="sm"
@@ -186,7 +236,11 @@ export default function CandidatesPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo họ tên, email hoặc vị trí tuyển dụng..."
+              placeholder={
+                isBlindMode
+                  ? "Tìm theo mã #TSC hoặc vị trí tuyển dụng..."
+                  : "Tìm theo họ tên, email hoặc vị trí tuyển dụng..."
+              }
               className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E5E5E0] rounded-lg text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
             />
           </div>
@@ -256,32 +310,46 @@ export default function CandidatesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E5E0]">
-                {filteredCandidates.map((cand) => (
-                  <tr key={cand.applicationId} className="hover:bg-[#FAFAF8] transition">
-                    {/* Candidate Info */}
-                    <td className="py-3 px-4">
-                      <Link
-                        href={`/candidates/${cand.candidateId}`}
-                        className="font-bold text-[#1A1A1A] hover:text-[#0F766E] transition-colors"
-                      >
-                        {cand.name}
-                      </Link>
-                      <div className="flex items-center gap-2 text-[11px] text-[#6B6B66] mt-0.5">
-                        <span className="flex items-center gap-1">
-                          <Mail size={11} />
-                          {cand.email}
-                        </span>
-                        {cand.phone && (
-                          <>
-                            <span>•</span>
-                            <span className="flex items-center gap-1">
-                              <Phone size={11} />
-                              {cand.phone}
+                {filteredCandidates.map((cand) => {
+                  const blindCode =
+                    cand.blindCode ||
+                    `Candidate #TSC-${(cand.candidateId || "").replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase().padStart(8, "0")}`;
+
+                  return (
+                    <tr key={cand.applicationId} className="hover:bg-[#FAFAF8] transition">
+                      {/* Candidate Info (Blind Screening protected) */}
+                      <td className="py-3 px-4">
+                        <Link
+                          href={`/candidates/${cand.candidateId}`}
+                          className="font-bold text-[#1A1A1A] hover:text-[#0F766E] transition-colors"
+                        >
+                          {isBlindMode ? blindCode : cand.name}
+                        </Link>
+                        <div className="flex items-center gap-2 text-[11px] text-[#6B6B66] mt-0.5">
+                          {isBlindMode ? (
+                            <span className="inline-flex items-center gap-1 italic text-[#0F766E]">
+                              <Shield size={11} />
+                              <span>Đã ẩn danh PII (Blind Screening)</span>
                             </span>
-                          </>
-                        )}
-                      </div>
-                    </td>
+                          ) : (
+                            <>
+                              <span className="flex items-center gap-1">
+                                <Mail size={11} />
+                                {cand.email}
+                              </span>
+                              {cand.phone && (
+                                <>
+                                  <span>•</span>
+                                  <span className="flex items-center gap-1">
+                                    <Phone size={11} />
+                                    {cand.phone}
+                                  </span>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
 
                     {/* Job Info */}
                     <td className="py-3 px-4">
@@ -353,8 +421,9 @@ export default function CandidatesPage() {
                         )}
                       </div>
                     </td>
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

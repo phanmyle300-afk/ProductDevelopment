@@ -1038,12 +1038,6 @@ export default function KanbanPage() {
           >
             <RefreshCw size={14} className={loading ? "animate-spin text-[#0F766E]" : ""} />
           </button>
-
-          <Link href="/candidates/upload">
-            <Button variant="primary" size="sm" icon={<Plus size={14} />}>
-              Thêm ứng viên
-            </Button>
-          </Link>
         </div>
       </div>
 

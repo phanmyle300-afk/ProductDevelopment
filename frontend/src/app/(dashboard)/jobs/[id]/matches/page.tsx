@@ -165,11 +165,11 @@ export default function JobMatchesPage() {
         <EmptyState
           icon={<Users size={28} />}
           title="Chưa có ứng viên nào ứng tuyển vào vị trí này"
-          description="Hiện tại chưa có hồ sơ ứng tuyển để thực hiện so khớp kỹ năng. Hãy thêm ứng viên và tải CV trước."
+          description="Hiện tại chưa có hồ sơ ứng tuyển để thực hiện so khớp kỹ năng. Hãy quay lại chi tiết vị trí hoặc chia sẻ tin tuyển dụng công khai."
           action={
-            <Link href="/candidates/upload">
+            <Link href={`/jobs/${jobId}`}>
               <Button variant="primary" size="sm">
-                Thêm Ứng Viên & Tải CV
+                Quay lại Chi Tiết Vị Trí
               </Button>
             </Link>
           }

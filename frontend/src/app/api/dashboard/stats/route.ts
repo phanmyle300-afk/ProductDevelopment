@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyServerSession } from "@/lib/auth-guard";
+import { verifyServerSession, getUserCompanyIds, generateBlindCode } from "@/lib/auth-guard";
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,19 +15,42 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 1. Fetch counts
-    const [jobsRes, candRes, appsRes] = await Promise.all([
-      supabase.from("jobs").select("id, title, department, location, status, created_at").order("created_at", { ascending: false }),
-      supabase.from("candidates").select("id", { count: "exact", head: true }),
-      supabase.from("applications").select("id, current_stage, applied_at, candidate_id, job_id, candidates(full_name), jobs(title)").order("applied_at", { ascending: false }),
+    const blindParam = req.nextUrl.searchParams.get("blind");
+    const isBlindMode = blindParam !== "false";
+
+    // Multi-tenant company isolation
+    const companyIds = await getUserCompanyIds(supabase, auth.userId);
+
+    // 1. Fetch jobs and applications scoped to recruiter's companies
+    let jobsQuery = supabase
+      .from("jobs")
+      .select("id, title, department, location, status, company_id, created_at")
+      .order("created_at", { ascending: false });
+
+    if (companyIds.length > 0 && auth.role !== "admin") {
+      jobsQuery = jobsQuery.in("company_id", companyIds);
+    }
+
+    const [jobsRes, appsRes] = await Promise.all([
+      jobsQuery,
+      supabase
+        .from("applications")
+        .select("id, current_stage, applied_at, candidate_id, job_id, candidates(full_name), jobs(title, company_id)")
+        .order("applied_at", { ascending: false }),
     ]);
 
     const jobs = jobsRes.data || [];
     const totalJobs = jobs.length;
-    const totalCandidates = candRes.count || 0;
-    const applications = appsRes.data || [];
 
-    // Stage counts
+    const rawApplications = appsRes.data || [];
+    const applications =
+      companyIds.length > 0 && auth.role !== "admin"
+        ? rawApplications.filter(
+            (a: any) => a.jobs?.company_id && companyIds.includes(a.jobs.company_id)
+          )
+        : rawApplications;
+
+    // Stage counts (supports both canonical DB values and legacy aliases)
     let appliedCount = 0;
     let screenedCount = 0;
     let reviewCount = 0;
@@ -36,10 +59,10 @@ export async function GET(req: NextRequest) {
     let hiredCount = 0;
 
     applications.forEach((app: any) => {
-      const stage = app.current_stage || "applied";
+      const stage = (app.current_stage || "applied").toLowerCase();
       if (stage === "applied") appliedCount++;
-      else if (stage === "screened") screenedCount++;
-      else if (stage === "review") reviewCount++;
+      else if (stage === "ai_screened" || stage === "screened") screenedCount++;
+      else if (stage === "recruiter_review" || stage === "review") reviewCount++;
       else if (stage === "interview") interviewCount++;
       else if (stage === "offer") offerCount++;
       else if (stage === "hired") hiredCount++;
@@ -87,17 +110,23 @@ export async function GET(req: NextRequest) {
       },
     ];
 
-    // Recent activities from applications
+    // Recent activities from applications (respects Blind Screening)
     const recentActivities = applications.slice(0, 5).map((app: any) => {
-      const candName = app.candidates?.full_name || "Ứng viên mới";
+      const blindCode = generateBlindCode(app.candidate_id);
+      const displayActor = isBlindMode
+        ? blindCode
+        : app.candidates?.full_name || blindCode;
       const jobTitle = app.jobs?.title || "Vị trí tuyển dụng";
-      const createdDate = app.created_at ? new Date(app.created_at).toLocaleDateString("vi-VN") : "Gần đây";
+      const appliedDate = app.applied_at
+        ? new Date(app.applied_at).toLocaleDateString("vi-VN")
+        : "Gần đây";
 
       return {
         id: app.id,
         type: "application",
-        text: `Hồ sơ ${candName} đã được nộp vào vị trí ${jobTitle}.`,
-        time: createdDate,
+        blindCode,
+        text: `Hồ sơ ${displayActor} đã được nộp vào vị trí ${jobTitle}.`,
+        time: appliedDate,
         badge: app.current_stage === "interview" ? "Phỏng vấn" : "Ứng tuyển",
         badgeVariant: app.current_stage === "interview" ? "info" : "neutral",
       };
@@ -109,7 +138,7 @@ export async function GET(req: NextRequest) {
         totalJobs,
         totalInterviews: interviewCount,
         totalOffers: offerCount,
-        avgTimeToHire: totalApplications > 0 ? "14 ngày" : "--",
+        avgTimeToHire: "--",
         successRate: totalApplications > 0 && hiredCount > 0 ? `${Math.round((hiredCount / totalApplications) * 100)}%` : "--",
       },
       funnelStages,

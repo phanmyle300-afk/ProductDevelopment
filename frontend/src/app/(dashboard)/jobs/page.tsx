@@ -23,6 +23,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Ca
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { extractSkillsFromText } from "@/lib/skill-matcher";
 
 interface JobItem {
   id: string;
@@ -51,6 +52,7 @@ export default function JobsPage() {
   const [formRawJD, setFormRawJD] = useState("");
   const [isAnalyzingJD, setIsAnalyzingJD] = useState(false);
   const [parsedSkills, setParsedSkills] = useState<string[]>([]);
+  const [jdAnalyzeMessage, setJdAnalyzeMessage] = useState<string | null>(null);
 
   const [jobsList, setJobsList] = useState<JobItem[]>([]);
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
@@ -74,10 +76,10 @@ export default function JobsPage() {
         type: "Toàn thời gian",
         salary: "Thỏa thuận",
         status: j.status || "open",
-        applicants: 0,
-        screened: 0,
+        applicants: typeof j.applicants_count === "number" ? j.applicants_count : 0,
+        screened: typeof j.screened_count === "number" ? j.screened_count : 0,
         createdAt: j.created_at ? new Date(j.created_at).toLocaleDateString("vi-VN") : "Hôm nay",
-        mandatorySkills: ["Python", "FastAPI"],
+        mandatorySkills: Array.isArray(j.required_skills) ? j.required_skills : [],
       }));
       setJobsList(loaded);
     } catch (err: any) {
@@ -89,19 +91,28 @@ export default function JobsPage() {
 
   React.useEffect(() => {
     fetchJobs();
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("create") === "true") {
+        setShowCreateModal(true);
+      }
+    } catch {}
   }, []);
 
-  // AI JD Analysis simulation
+  // Deterministic JD Skill Extraction (Zero-Hallucination)
   const handleAnalyzeJD = () => {
     if (!formRawJD.trim()) {
-      alert("Vui lòng dán nội dung mô tả công việc (JD) để AI phân tách tiêu chuẩn.");
+      setJdAnalyzeMessage("Vui lòng dán nội dung mô tả công việc (JD) để trích xuất tiêu chuẩn.");
       return;
     }
     setIsAnalyzingJD(true);
-    setTimeout(() => {
-      setIsAnalyzingJD(false);
-      setParsedSkills(["Python", "FastAPI", "PostgreSQL", "Docker", "REST API"]);
-    }, 700);
+    setJdAnalyzeMessage(null);
+    const extracted = extractSkillsFromText(formRawJD);
+    setParsedSkills(extracted);
+    if (extracted.length === 0) {
+      setJdAnalyzeMessage("Không phát hiện từ khóa kỹ thuật chuẩn trong JD. Bạn có thể bổ sung tiêu chí chi tiết sau khi tạo tin.");
+    }
+    setIsAnalyzingJD(false);
   };
 
   const handleCreateJob = async (e: React.FormEvent) => {
@@ -118,6 +129,7 @@ export default function JobsPage() {
           location: formLocation,
           status: "open",
           description: formRawJD.trim() || `Tuyển dụng vị trí ${formTitle.trim()}`,
+          required_skills: parsedSkills,
         }),
       });
 
@@ -251,18 +263,24 @@ export default function JobsPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex flex-wrap gap-1 max-w-xs">
-                        {job.mandatorySkills.slice(0, 3).map((s, idx) => (
-                          <span
-                            key={idx}
-                            className="px-1.5 py-0.5 rounded bg-[#F7F7F5] border border-[#E5E5E0] text-[10px] font-medium text-[#1A1A1A]"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                        {job.mandatorySkills.length > 3 && (
-                          <span className="text-[10px] text-[#9E9E98] self-center">
-                            +{job.mandatorySkills.length - 3}
-                          </span>
+                        {job.mandatorySkills.length === 0 ? (
+                          <span className="text-[11px] text-[#9E9E98] italic">Chưa cấu hình</span>
+                        ) : (
+                          <>
+                            {job.mandatorySkills.slice(0, 3).map((s, idx) => (
+                              <span
+                                key={idx}
+                                className="px-1.5 py-0.5 rounded bg-[#F7F7F5] border border-[#E5E5E0] text-[10px] font-medium text-[#1A1A1A]"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                            {job.mandatorySkills.length > 3 && (
+                              <span className="text-[10px] text-[#9E9E98] self-center">
+                                +{job.mandatorySkills.length - 3}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>
@@ -392,6 +410,9 @@ export default function JobsPage() {
                   placeholder="Dán nội dung JD vào đây để AI tự động lọc kỹ năng bắt buộc, kinh nghiệm và học vấn..."
                   className="w-full p-2.5 text-xs bg-white border border-[#E5E5E0] rounded-lg text-[#1A1A1A] placeholder-[#9E9E98] focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
                 />
+                {jdAnalyzeMessage && (
+                  <p className="mt-1.5 text-[11px] text-[#B45309]">{jdAnalyzeMessage}</p>
+                )}
               </div>
 
               {/* Parsed Skills Preview */}
@@ -404,9 +425,17 @@ export default function JobsPage() {
                     {parsedSkills.map((sk, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded bg-white border border-[#CCFBF1] text-xs font-medium text-[#0F766E]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#CCFBF1] text-xs font-medium text-[#0F766E]"
                       >
-                        {sk}
+                        <span>{sk}</span>
+                        <button
+                          type="button"
+                          onClick={() => setParsedSkills((prev) => prev.filter((item) => item !== sk))}
+                          className="text-[#6B6B66] hover:text-[#1A1A1A]"
+                          title="Bỏ kỹ năng này"
+                        >
+                          <X size={11} />
+                        </button>
                       </span>
                     ))}
                   </div>
@@ -422,7 +451,7 @@ export default function JobsPage() {
                 >
                   Hủy Bỏ
                 </Button>
-                <Button type="submit" variant="primary" size="md">
+                <Button type="submit" variant="primary" size="md" loading={isSubmittingJob}>
                   Lưu & Đăng Tuyển Dụng
                 </Button>
               </div>

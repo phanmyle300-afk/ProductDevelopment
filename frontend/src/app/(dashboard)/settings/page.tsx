@@ -30,6 +30,25 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setSession(getUserSession());
+    try {
+      const blindSaved = localStorage.getItem("ts_blind_mode");
+      if (blindSaved !== null) {
+        setBlindDefault(blindSaved !== "false");
+      }
+      const settingsRaw = localStorage.getItem("ts_settings");
+      if (settingsRaw) {
+        const parsed = JSON.parse(settingsRaw);
+        if (typeof parsed.maskPhone === "boolean") setMaskPhone(parsed.maskPhone);
+        if (typeof parsed.maskEmail === "boolean") setMaskEmail(parsed.maskEmail);
+        if (typeof parsed.maskSchool === "boolean") setMaskSchool(parsed.maskSchool);
+        if (typeof parsed.maskGenderAge === "boolean") setMaskGenderAge(parsed.maskGenderAge);
+        if (typeof parsed.weightSkills === "number") setWeightSkills(parsed.weightSkills);
+        if (typeof parsed.weightExp === "number") setWeightExp(parsed.weightExp);
+        if (typeof parsed.weightEdu === "number") setWeightEdu(parsed.weightEdu);
+        if (typeof parsed.weightSemantic === "number") setWeightSemantic(parsed.weightSemantic);
+        if (typeof parsed.mandatoryPenalty === "number") setMandatoryPenalty(parsed.mandatoryPenalty);
+      }
+    } catch {}
   }, []);
 
   // Blind screening toggles
@@ -49,6 +68,25 @@ export default function SettingsPage() {
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   const handleSaveSettings = () => {
+    try {
+      localStorage.setItem("ts_blind_mode", String(blindDefault));
+      localStorage.setItem(
+        "ts_settings",
+        JSON.stringify({
+          blindDefault,
+          maskPhone,
+          maskEmail,
+          maskSchool,
+          maskGenderAge,
+          weightSkills,
+          weightExp,
+          weightEdu,
+          weightSemantic,
+          mandatoryPenalty,
+        })
+      );
+      window.dispatchEvent(new CustomEvent("ts-blind-mode-changed", { detail: blindDefault }));
+    } catch {}
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2000);
   };

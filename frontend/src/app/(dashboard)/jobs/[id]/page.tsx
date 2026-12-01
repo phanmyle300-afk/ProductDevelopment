@@ -18,6 +18,7 @@ import {
   Building,
   GraduationCap,
   Award,
+  Shield,
   ShieldCheck,
   ChevronRight,
   Inbox,
@@ -44,8 +45,9 @@ export default function JobDetailPage() {
   const [applicants, setApplicants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // User auth state
+  // User auth & Blind Mode state
   const [session, setSession] = useState<UserSession | null>(null);
+  const [isBlindMode, setIsBlindMode] = useState(true);
 
   // Real Criteria State
   const [requiredSkills, setRequiredSkills] = useState<string[]>([]);
@@ -65,11 +67,32 @@ export default function JobDetailPage() {
     text: string;
   } | null>(null);
 
-  // 1. Load User Session
+  // 1. Load User Session & Blind Mode sync
   useEffect(() => {
     const curSession = getUserSession();
     setSession(curSession);
+
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") setIsBlindMode(false);
+    } catch {}
+
+    const handleBlindSync = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") setIsBlindMode(detail);
+    };
+    window.addEventListener("ts-blind-mode-changed", handleBlindSync);
+    return () => window.removeEventListener("ts-blind-mode-changed", handleBlindSync);
   }, []);
+
+  const toggleBlindMode = () => {
+    const next = !isBlindMode;
+    setIsBlindMode(next);
+    try {
+      localStorage.setItem("ts_blind_mode", String(next));
+    } catch {}
+    window.dispatchEvent(new CustomEvent("ts-blind-mode-changed", { detail: next }));
+  };
 
   // 2. Load Job, Criteria, Applications & Batch Stats
   const loadJobAndCriteria = async () => {
@@ -92,19 +115,26 @@ export default function JobDetailPage() {
         const aData = await appsRes.json();
         const jobApps = (aData.applications || []).filter((a: any) => a.job_id === jobId);
         setApplicants(
-          jobApps.map((a: any) => ({
-            id: a.id,
-            candidateId: a.candidate_id,
-            name: a.candidates?.full_name || "Ứng viên",
-            stage: a.current_stage || "applied",
-            lastActivity: a.applied_at
-              ? new Date(a.applied_at).toLocaleDateString("vi-VN")
-              : a.created_at
-              ? new Date(a.created_at).toLocaleDateString("vi-VN")
-              : "Gần đây",
-            matchScore: typeof a.matchScore === "number" ? a.matchScore : null,
-            recommendation: a.recommendation || null,
-          }))
+          jobApps.map((a: any) => {
+            const cleanCandId = (a.candidate_id || a.id || "").replace(/[^a-zA-Z0-9]/g, "");
+            const suffix = cleanCandId.length >= 8
+              ? cleanCandId.slice(-8).toUpperCase()
+              : cleanCandId.padStart(8, "0").toUpperCase();
+            return {
+              id: a.id,
+              candidateId: a.candidate_id,
+              blindCode: `Candidate #TSC-${suffix}`,
+              name: a.candidates?.full_name || "Ứng viên",
+              stage: a.current_stage || "applied",
+              lastActivity: a.applied_at
+                ? new Date(a.applied_at).toLocaleDateString("vi-VN")
+                : a.created_at
+                ? new Date(a.created_at).toLocaleDateString("vi-VN")
+                : "Gần đây",
+              matchScore: typeof a.matchScore === "number" ? a.matchScore : null,
+              recommendation: a.recommendation || null,
+            };
+          })
         );
       }
 
@@ -266,12 +296,6 @@ export default function JobDetailPage() {
               Sàng lọc tất cả ứng viên bằng AI
             </Button>
           )}
-
-          <Link href="/candidates/upload">
-            <Button variant="outline" size="sm" icon={<Plus size={14} />}>
-              Thêm Ứng Viên
-            </Button>
-          </Link>
 
           <Button
             variant="secondary"
@@ -626,31 +650,46 @@ export default function JobDetailPage() {
               </p>
             </div>
 
-            {isRecruiterOrAdmin && (
-              <Button
-                variant="primary"
-                size="sm"
-                className="bg-[#0F766E] hover:bg-[#0D655E] text-white font-bold shrink-0"
-                icon={<Sparkles size={14} />}
-                onClick={() => {
-                  setBatchResultMsg(null);
-                  setShowBatchModal(true);
-                }}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleBlindMode}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                  isBlindMode
+                    ? "bg-white border-[#CCFBF1] text-[#0F766E]"
+                    : "bg-white border-[#E5E5E0] text-[#6B6B66]"
+                }`}
               >
-                Sàng lọc tất cả ứng viên bằng AI
-              </Button>
-            )}
+                <Shield size={13} />
+                <span>{isBlindMode ? "Blind Mode: BẬT" : "Blind Mode: TẮT"}</span>
+              </button>
+
+              {isRecruiterOrAdmin && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="bg-[#0F766E] hover:bg-[#0D655E] text-white font-bold shrink-0"
+                  icon={<Sparkles size={14} />}
+                  onClick={() => {
+                    setBatchResultMsg(null);
+                    setShowBatchModal(true);
+                  }}
+                >
+                  Sàng lọc tất cả ứng viên bằng AI
+                </Button>
+              )}
+            </div>
           </div>
 
           {applicants.length === 0 ? (
             <EmptyState
               icon={<Users size={24} />}
               title="Chưa có hồ sơ nào ứng tuyển vào vị trí này"
-              description="Hiện tại vị trí tuyển dụng này chưa có ứng viên nào nộp hồ sơ. Hãy chia sẻ link tuyển dụng hoặc tải lên CV trực tiếp."
+              description="Hiện tại vị trí tuyển dụng này chưa có ứng viên nào nộp hồ sơ. Bạn có thể xem trang tin tuyển dụng công khai để chia sẻ cho ứng viên."
               action={
-                <Link href="/candidates/upload">
+                <Link href={`/careers/jobs/${jobId}`}>
                   <Button variant="primary" size="sm">
-                    Thêm ứng viên & Tải CV
+                    Xem Trang Tuyển Dụng Công Khai
                   </Button>
                 </Link>
               }
@@ -672,9 +711,11 @@ export default function JobDetailPage() {
                     {applicants.map((cand) => (
                       <tr key={cand.id} className="ats-interactive hover:bg-[#FAFAF8]">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-sm text-[#1A1A1A]">{cand.name}</div>
+                          <div className="font-semibold text-sm text-[#1A1A1A]">
+                            {isBlindMode ? cand.blindCode : cand.name}
+                          </div>
                           <span className="font-mono text-[11px] text-[#0F766E]">
-                            #TSC-{cand.id.slice(0, 4).toUpperCase()}
+                            {cand.blindCode}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">

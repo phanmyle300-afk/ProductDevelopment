@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
-  Bell,
   Shield,
   ShieldAlert,
   Plus,
-  Upload,
   Menu,
 } from "lucide-react";
 import { Button } from "./ui/Button";
@@ -18,7 +17,55 @@ interface NavbarProps {
 }
 
 export function Navbar({ onMenuClick }: NavbarProps) {
+  const router = useRouter();
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [blindMode, setBlindMode] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") {
+        setBlindMode(false);
+      }
+    } catch {}
+
+    const handleSync = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") {
+        setBlindMode(detail);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("ts-blind-mode-changed", handleSync);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("ts-blind-mode-changed", handleSync);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const toggleBlindMode = () => {
+    const next = !blindMode;
+    setBlindMode(next);
+    try {
+      localStorage.setItem("ts_blind_mode", String(next));
+    } catch {}
+    window.dispatchEvent(new CustomEvent("ts-blind-mode-changed", { detail: next }));
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    router.push(q ? `/candidates?q=${encodeURIComponent(q)}` : "/candidates");
+  };
 
   return (
     <header className="h-14 bg-white/95 backdrop-blur-sm border-b border-[#E5E5E0] sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-3">
@@ -35,27 +82,31 @@ export function Navbar({ onMenuClick }: NavbarProps) {
           </button>
         )}
 
-        <div className="relative w-full">
+        <form onSubmit={handleSearchSubmit} className="relative w-full">
           <Search
             size={15}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9E9E98]"
           />
           <input
+            ref={searchInputRef}
             type="text"
-            placeholder="Tìm tin tuyển dụng, ứng viên, ID (#TSC-XXXX)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm ứng viên, vị trí, mã (#TSC-XXXX)..."
             className="w-full h-8 sm:h-9 pl-9 pr-10 text-xs bg-[#F7F7F5] border border-[#E5E5E0] rounded-lg text-[#1A1A1A] placeholder-[#9E9E98] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0F766E] focus:bg-white transition-colors"
           />
           <kbd className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-[#9E9E98] bg-white border border-[#E5E5E0] rounded shadow-xs">
             ⌘K
           </kbd>
-        </div>
+        </form>
       </div>
 
       {/* Right: Actions & Blind Screening */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Blind Screening Toggle */}
         <button
-          onClick={() => setBlindMode(!blindMode)}
+          type="button"
+          onClick={toggleBlindMode}
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
             blindMode
               ? "bg-[#F0FDFA] border-[#CCFBF1] text-[#0F766E]"
@@ -80,17 +131,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
 
         {/* Primary Quick Action */}
         <div className="hidden sm:flex items-center gap-2">
-          <Link href="/candidates/upload">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<Upload size={13} />}
-            >
-              Tải CV
-            </Button>
-          </Link>
-
-          <Link href="/jobs/create">
+          <Link href="/jobs?create=true">
             <Button
               variant="primary"
               size="sm"

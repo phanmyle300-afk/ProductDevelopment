@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Clock,
@@ -34,6 +34,52 @@ interface ActionQueueItem {
 export default function ActionQueuePage() {
   const [isBlindMode, setIsBlindMode] = useState(true);
   const [items, setItems] = useState<ActionQueueItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") setIsBlindMode(false);
+    } catch {}
+
+    async function loadQueue() {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/candidates");
+        if (res.ok) {
+          const data = await res.json();
+          const pendingStages = ["applied", "ai_screened", "screened", "recruiter_review", "review"];
+          const queueItems: ActionQueueItem[] = (data.candidates || [])
+            .filter((c: any) => pendingStages.includes((c.currentStage || "applied").toLowerCase()))
+            .map((c: any) => {
+              const stage = (c.currentStage || "applied").toLowerCase();
+              const hasScore = typeof c.matchScore === "number";
+              return {
+                id: c.applicationId,
+                candidate_id: c.candidateId,
+                blind_code: c.blindCode || `Candidate #TSC-${(c.candidateId || "").slice(-8).toUpperCase()}`,
+                candidate_name: c.name || "Ứng viên",
+                job_title: c.jobTitle || "Vị trí tuyển dụng",
+                stage,
+                match_score: hasScore ? c.matchScore : 0,
+                reason: hasScore
+                  ? `Hồ sơ đạt ${c.matchScore}% mức độ tương thích kỹ năng ở bước '${stage}'. Cần Recruiter thẩm định để quyết định chuyển vòng.`
+                  : `Hồ sơ vừa tiếp nhận ở bước '${stage}', đang chờ bóc tách / chấm điểm AI và đánh giá từ Recruiter.`,
+                suggested_action: "Xem & Thẩm Định",
+                created_at: c.createdAt ? new Date(c.createdAt).toLocaleDateString("vi-VN") : "Gần đây",
+              };
+            });
+          setItems(queueItems);
+        }
+      } catch (err) {
+        console.error("Lỗi nạp hàng đợi thao tác:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadQueue();
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -60,7 +106,11 @@ export default function ActionQueuePage() {
         </button>
       </div>
 
-      {items.length === 0 ? (
+      {loading ? (
+        <Card padding="md" className="text-center py-10 text-xs text-[#6B6B66]">
+          Đang nạp danh sách hồ sơ chờ thẩm định từ Supabase...
+        </Card>
+      ) : items.length === 0 ? (
         <EmptyState
           icon={<Inbox size={22} />}
           title="Hàng đợi thao tác trống"

@@ -52,8 +52,13 @@ export default function InterviewsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [interviews, setInterviews] = useState<InterviewItem[]>([]);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ts_blind_mode");
+      if (saved === "false") setIsBlindMode(false);
+    } catch {}
     async function loadData() {
       try {
         setLoading(true);
@@ -85,22 +90,51 @@ export default function InterviewsPage() {
 
   const openFeedback = (item: InterviewItem) => {
     setSelectedInterview(item);
+    setFeedbackError(null);
     setShowFeedbackModal(true);
   };
 
-  const handleSubmitFeedback = (e: React.FormEvent) => {
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedInterview) return;
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setShowFeedbackModal(false);
+    setFeedbackError(null);
+
+    try {
+      const res = await fetch("/api/interviews", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          interviewId: selectedInterview.id,
+          status: "completed",
+          feedback: {
+            tech_rating: techRating,
+            problem_rating: problemRating,
+            comm_rating: commRating,
+            recommendation,
+            notes: notes.trim(),
+          },
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Không thể lưu đánh giá phỏng vấn.");
+      }
+
       setInterviews((prev) =>
         prev.map((i) =>
-          i.id === selectedInterview?.id ? { ...i, feedbackSubmitted: true, status: "completed" } : i
+          i.id === selectedInterview.id
+            ? { ...i, feedbackSubmitted: true, status: "completed" }
+            : i
         )
       );
-      alert("Đã gửi thành công đánh giá phỏng vấn!");
-    }, 600);
+      setShowFeedbackModal(false);
+    } catch (err: any) {
+      setFeedbackError(err?.message || "Lỗi kết nối khi lưu đánh giá phỏng vấn.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -238,6 +272,11 @@ export default function InterviewsPage() {
             </div>
 
             <form onSubmit={handleSubmitFeedback} className="space-y-4">
+              {feedbackError && (
+                <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]">
+                  {feedbackError}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
                   Kiến thức chuyên môn & Công nghệ (1-5 sao)

@@ -167,3 +167,68 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const { supabase, auth } = await verifyServerSession(req);
+    if (!auth.isAuthenticated) {
+      return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
+    }
+
+    if (auth.role === "candidate") {
+      return NextResponse.json(
+        { error: "Ứng viên không được phép phê duyệt đề nghị nhận việc." },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const { offerId, status } = body;
+
+    if (!offerId || typeof offerId !== "string") {
+      return NextResponse.json({ error: "Thiếu offerId." }, { status: 400 });
+    }
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from("offers")
+      .select("id, application_id")
+      .eq("id", offerId)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Không tìm thấy đề nghị nhận việc." }, { status: 404 });
+    }
+
+    if (existing.application_id) {
+      const accessCheck = await canAccessApplication(supabase, auth, existing.application_id);
+      if (!accessCheck.allowed) {
+        return NextResponse.json(
+          { error: accessCheck.reason || "Bạn không có quyền phê duyệt offer này." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const nextStatus = status || "approved";
+    const { data: updated, error: updateErr } = await supabase
+      .from("offers")
+      .update({ status: nextStatus })
+      .eq("id", offerId)
+      .select()
+      .single();
+
+    if (updateErr) {
+      return NextResponse.json(
+        { error: `Lỗi cập nhật trạng thái offer: ${updateErr.message}` },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true, offer: updated });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Lỗi cập nhật đề nghị nhận việc" },
+      { status: 500 }
+    );
+  }
+}
