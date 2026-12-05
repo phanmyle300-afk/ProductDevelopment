@@ -64,7 +64,7 @@ export function CandidateFooter() {
             </span>
             <ul className="space-y-1.5">
               <li>
-                <Link href="/careers/my-applications" className="hover:text-[#0F766E]">
+                <Link href="/candidate/applications" className="hover:text-[#0F766E]">
                   Theo dõi trạng thái hồ sơ
                 </Link>
               </li>
