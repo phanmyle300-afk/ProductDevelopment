@@ -25,12 +25,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/kanban", request.url));
   }
 
-  // 2. Public Job Requisitions: Anyone can browse jobs and job details without logging in
+  // 2. Public Job Requisitions: Anyone can browse public /careers/jobs without logging in
   const isPublicJobRoute =
     pathname === "/careers/jobs" ||
-    pathname === "/candidate/jobs" ||
-    (pathname.startsWith("/careers/jobs/") && !pathname.endsWith("/apply")) ||
-    (pathname.startsWith("/candidate/jobs/") && !pathname.endsWith("/apply"));
+    (pathname.startsWith("/careers/jobs/") && !pathname.endsWith("/apply"));
 
   if (isPublicJobRoute) {
     return NextResponse.next();
@@ -99,17 +97,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 4. Fallback check for local development session cookies
-  if (!isAuthenticated) {
-    const authCookie = request.cookies.get("ts_auth")?.value;
-    const roleCookie = request.cookies.get("ts_role")?.value;
-    if (authCookie === "true" && roleCookie) {
-      isAuthenticated = true;
-      userRole = roleCookie === "candidate" ? "candidate" : "recruiter";
-    }
-  }
-
-  // Protected recruiter routes
+  // Protected recruiter routes (verified strictly via server-side Supabase Auth)
   const isRecruiterRoute =
     pathname === "/dashboard" ||
     pathname.startsWith("/jobs") ||

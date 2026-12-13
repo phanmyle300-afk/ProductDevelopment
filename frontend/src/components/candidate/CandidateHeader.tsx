@@ -25,7 +25,29 @@ export function CandidateHeader() {
   const [session, setSession] = useState<UserSession | null>(null);
 
   useEffect(() => {
-    setSession(getUserSession());
+    let active = true;
+    const cached = getUserSession();
+    setSession(cached);
+
+    const verifySession = async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { user },
+          error,
+        } = await supabase.auth.getUser();
+        if (!active) return;
+        if (error || !user) {
+          clearUserSession();
+          setSession(null);
+        }
+      } catch { }
+    };
+
+    verifySession();
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -50,12 +72,12 @@ export function CandidateHeader() {
 
   const initials = session?.fullName
     ? session.fullName
-        .split(" ")
-        .filter(Boolean)
-        .slice(-2)
-        .map((w) => w[0])
-        .join("")
-        .toUpperCase()
+      .split(" ")
+      .filter(Boolean)
+      .slice(-2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
     : "UV";
 
   return (
@@ -89,11 +111,10 @@ export function CandidateHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
-                  isActive
+                className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${isActive
                     ? "bg-[#F0FDFA] text-[#0F766E] font-semibold"
                     : "text-[#6B6B66] hover:text-[#1A1A1A] hover:bg-[#F7F7F5]"
-                }`}
+                  }`}
               >
                 <span>{link.label}</span>
               </Link>
