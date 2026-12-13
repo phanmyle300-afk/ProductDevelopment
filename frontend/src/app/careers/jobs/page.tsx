@@ -118,7 +118,7 @@ export default function CandidateJobsPage() {
   return (
     <div className="space-y-6">
       {/* Hero Search Banner */}
-      <div className="rounded-2xl bg-linear-to-r from-[#0F766E] to-[#115E59] p-6 sm:p-10 text-white shadow-sm space-y-4">
+      <div className="rounded-2xl bg-gradient-to-r from-[#0F766E] to-[#115E59] p-6 sm:p-10 text-white shadow-sm space-y-4">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-xs font-semibold text-[#CCFBF1]">
           <Sparkles size={14} />
           <span>TalentScout Careers • Cơ Hội Nghề Nghiệp Đột Phá</span>
