@@ -58,6 +58,7 @@ export default function JobsPage() {
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
   const [isSubmittingJob, setIsSubmittingJob] = useState(false);
   const [jobsError, setJobsError] = useState<string | null>(null);
+  const [createJobError, setCreateJobError] = useState<string | null>(null);
 
   const fetchJobs = async () => {
     setIsLoadingJobs(true);
@@ -119,6 +120,7 @@ export default function JobsPage() {
     e.preventDefault();
     if (!formTitle.trim()) return;
     setIsSubmittingJob(true);
+    setCreateJobError(null);
     try {
       const res = await fetch("/api/jobs", {
         method: "POST",
@@ -135,7 +137,7 @@ export default function JobsPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Không thể lưu tin tuyển dụng.");
+        setCreateJobError(data.error || "Không thể lưu tin tuyển dụng.");
         return;
       }
 
@@ -145,7 +147,7 @@ export default function JobsPage() {
       setParsedSkills([]);
       await fetchJobs();
     } catch (err: any) {
-      alert(err.message || "Đã xảy ra lỗi khi tạo tin tuyển dụng.");
+      setCreateJobError(err.message || "Đã xảy ra lỗi khi tạo tin tuyển dụng.");
     } finally {
       setIsSubmittingJob(false);
     }
@@ -346,6 +348,12 @@ export default function JobsPage() {
             </div>
 
             <form onSubmit={handleCreateJob} className="space-y-4 text-xs">
+              {createJobError && (
+                <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-center gap-2">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{createJobError}</span>
+                </div>
+              )}
               <Input
                 label="Chức danh công việc (Job Title)"
                 placeholder="Ví dụ: Senior Backend Engineer (Python/FastAPI)"

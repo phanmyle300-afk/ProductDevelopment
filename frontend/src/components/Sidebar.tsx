@@ -13,6 +13,12 @@ import {
   Sparkles,
   LogOut,
   X,
+  Calendar,
+  Award,
+  BarChart3,
+  Bell,
+  Settings,
+  ListChecks,
 } from "lucide-react";
 import { getUserSession, clearUserSession, UserSession } from "@/lib/auth-storage";
 import { createClient } from "@/utils/supabase/client";
@@ -28,8 +34,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const [counts, setCounts] = React.useState<{
     jobs: number;
     candidates: number;
+    interviews: number;
     drafts: number;
-  }>({ jobs: 0, candidates: 0, drafts: 0 });
+  }>({ jobs: 0, candidates: 0, interviews: 0, drafts: 0 });
 
   React.useEffect(() => {
     setSession(getUserSession());
@@ -42,6 +49,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           setCounts({
             jobs: data.jobs || 0,
             candidates: data.candidates || 0,
+            interviews: data.interviews || 0,
             drafts: data.drafts || 0,
           });
         }
@@ -51,13 +59,34 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
     fetchCounts();
   }, [pathname]);
 
-  // Recruiter Navigation: Strictly 5 core items
-  const mainNav = [
-    { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
-    { label: "Việc làm", href: "/jobs", icon: Briefcase, count: counts.jobs > 0 ? counts.jobs : undefined },
-    { label: "Ứng viên", href: "/candidates", icon: Users, count: counts.candidates > 0 ? counts.candidates : undefined },
-    { label: "Pipeline", href: "/kanban", icon: Kanban },
-    { label: "Email nháp", href: "/outbox", icon: Mail },
+  const navGroups = [
+    {
+      title: "Quản Lý Tuyển Dụng",
+      items: [
+        { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
+        { label: "Tin tuyển dụng", href: "/jobs", icon: Briefcase, count: counts.jobs > 0 ? counts.jobs : undefined },
+        { label: "Hồ sơ ứng viên", href: "/candidates", icon: Users, count: counts.candidates > 0 ? counts.candidates : undefined },
+        { label: "Quy trình (Kanban)", href: "/kanban", icon: Kanban },
+      ],
+    },
+    {
+      title: "Đánh Giá & Liên Hệ",
+      items: [
+        { label: "Xếp hạng AI", href: "/screening", icon: Sparkles },
+        { label: "Chờ duyệt hồ sơ", href: "/pipeline/queue", icon: ListChecks },
+        { label: "Lịch phỏng vấn", href: "/interviews", icon: Calendar, count: counts.interviews > 0 ? counts.interviews : undefined },
+        { label: "Đề xuất Offer", href: "/offers", icon: Award },
+        { label: "Hòm thư nháp", href: "/outbox", icon: Mail, count: counts.drafts > 0 ? counts.drafts : undefined },
+      ],
+    },
+    {
+      title: "Báo Cáo & Hệ Thống",
+      items: [
+        { label: "Thống kê & Báo cáo", href: "/analytics", icon: BarChart3 },
+        { label: "Thông báo", href: "/notifications", icon: Bell },
+        { label: "Cài đặt", href: "/settings", icon: Settings },
+      ],
+    },
   ];
 
   const sidebarContent = (
@@ -99,72 +128,76 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         )}
       </div>
 
-      {/* Main Navigation (5 Core Items) */}
-      <div className="flex-1 py-4 px-3 overflow-y-auto">
-        <div className="px-2 mb-2">
-          <span className="text-[10px] font-bold text-[#9E9E98] uppercase tracking-wider">
-            Menu Quản Trị
-          </span>
-        </div>
+      {/* Grouped Navigation */}
+      <div className="flex-1 py-4 px-3 overflow-y-auto space-y-5">
+        {navGroups.map((group) => (
+          <div key={group.title}>
+            <div className="px-2 mb-1.5">
+              <span className="text-[10px] font-bold text-[#9E9E98] uppercase tracking-wider">
+                {group.title}
+              </span>
+            </div>
 
-        <nav className="flex flex-col gap-1">
-          {mainNav.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard" || pathname === "/recruiter/dashboard"
-                : item.href === "/kanban"
-                ? pathname === "/kanban" || pathname === "/recruiter/pipeline"
-                : pathname.startsWith(item.href);
+            <nav className="flex flex-col gap-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  item.href === "/dashboard"
+                    ? pathname === "/dashboard" || pathname === "/recruiter/dashboard"
+                    : item.href === "/kanban"
+                    ? pathname === "/kanban" || pathname === "/recruiter/pipeline"
+                    : pathname.startsWith(item.href);
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-[#F0FDFA] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E] pl-2.5"
-                    : "text-[#6B6B66] hover:bg-[#F7F7F5] hover:text-[#1A1A1A]"
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Icon
-                    size={16}
-                    className={`shrink-0 ${
-                      isActive ? "text-[#0F766E]" : "text-[#9E9E98]"
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </div>
-                {item.count !== undefined && (
-                  <span
-                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-[13px] font-medium transition-colors ${
                       isActive
-                        ? "bg-[#CCFBF1] text-[#0F766E]"
-                        : "bg-[#F7F7F5] text-[#9E9E98]"
+                        ? "bg-[#F0FDFA] text-[#0F766E] font-semibold border-l-[3px] border-[#0F766E] pl-2.5"
+                        : "text-[#6B6B66] hover:bg-[#F7F7F5] hover:text-[#1A1A1A]"
                     }`}
                   >
-                    {item.count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        size={16}
+                        className={`shrink-0 ${
+                          isActive ? "text-[#0F766E]" : "text-[#9E9E98]"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    {item.count !== undefined && (
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                          isActive
+                            ? "bg-[#CCFBF1] text-[#0F766E]"
+                            : "bg-[#F7F7F5] text-[#9E9E98]"
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        ))}
 
         {/* AI & Compliance Mini Badge */}
-        <div className="mt-6 mx-1 p-3 rounded-lg bg-[#FAFAF8] border border-[#E5E5E0]">
+        <div className="mx-1 p-3 rounded-lg bg-[#FAFAF8] border border-[#E5E5E0]">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] mb-1">
             <Sparkles size={13} />
-            <span>AI Screening v2.0</span>
+            <span>Trợ lý AI minh bạch</span>
           </div>
           <p className="text-[11px] text-[#6B6B66] leading-relaxed mb-2">
-            EEOC 4/5th Rule & Chuẩn hóa ESCO taxonomy.
+            Chấm điểm khớp kỹ năng có trích dẫn từ CV. Bạn luôn là người duyệt cuối.
           </p>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
             <ShieldCheck size={13} />
-            <span>Blind Screening Sẵn Sàng</span>
+            <span>Ẩn danh chống thiên vị sẵn sàng</span>
           </div>
         </div>
       </div>

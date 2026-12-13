@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Plus,
   Menu,
+  Bell,
 } from "lucide-react";
 import { Button } from "./ui/Button";
 
@@ -112,22 +113,32 @@ export function Navbar({ onMenuClick }: NavbarProps) {
               ? "bg-[#F0FDFA] border-[#CCFBF1] text-[#0F766E]"
               : "bg-[#F7F7F5] border-[#E5E5E0] text-[#6B6B66] hover:bg-[#EFEFEA]"
           }`}
-          title="Bật/Tắt chế độ ẩn danh PII khi chuyển tiếp cho Ban Phỏng vấn"
+          title="Bật/Tắt chế độ ẩn tên, SĐT và email ứng viên để đánh giá công bằng"
         >
           {blindMode ? (
             <>
               <Shield size={13} className="text-[#0F766E]" />
-              <span className="hidden sm:inline">Blind Mode: BẬT (#TSC)</span>
-              <span className="sm:hidden">Blind BẬT</span>
+              <span className="hidden sm:inline">Ẩn danh ứng viên: BẬT</span>
+              <span className="sm:hidden">Ẩn danh BẬT</span>
             </>
           ) : (
             <>
               <ShieldAlert size={13} className="text-[#B45309]" />
-              <span className="hidden sm:inline">Blind Mode: TẮT</span>
-              <span className="sm:hidden">Blind TẮT</span>
+              <span className="hidden sm:inline">Ẩn danh ứng viên: TẮT</span>
+              <span className="sm:hidden">Ẩn danh TẮT</span>
             </>
           )}
         </button>
+
+        {/* Notifications Shortcut */}
+        <Link
+          href="/notifications"
+          className="p-2 rounded-lg border border-[#E5E5E0] text-[#6B6B66] hover:text-[#0F766E] hover:bg-[#F0FDFA] transition-colors"
+          title="Xem thông báo"
+          aria-label="Xem thông báo"
+        >
+          <Bell size={15} />
+        </Link>
 
         {/* Primary Quick Action */}
         <div className="hidden sm:flex items-center gap-2">
@@ -137,7 +148,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
               size="sm"
               icon={<Plus size={13} />}
             >
-              Tạo Tin
+              Đăng Tin Mới
             </Button>
           </Link>
         </div>

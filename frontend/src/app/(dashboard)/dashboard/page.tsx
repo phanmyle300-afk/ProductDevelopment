@@ -26,6 +26,7 @@ import { getUserSession, UserSession } from "@/lib/auth-storage";
 export default function DashboardPage() {
   const [session, setSession] = useState<UserSession | null>(null);
   const [isBlindMode, setIsBlindMode] = useState(true);
+  const [showGuide, setShowGuide] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [stats, setStats] = useState<any>({
@@ -148,7 +149,7 @@ export default function DashboardPage() {
               title="Ẩn danh PII theo chuẩn Blind Screening"
             >
               <Shield size={13} className={isBlindMode ? "text-[#0F766E]" : "text-[#6B6B66]"} />
-              <span>{isBlindMode ? "Blind Mode: BẬT" : "Blind Mode: TẮT"}</span>
+              <span>{isBlindMode ? "Ẩn danh ứng viên: BẬT" : "Ẩn danh ứng viên: TẮT"}</span>
             </button>
             <Link href="/jobs?create=true">
               <Button variant="primary" size="sm" icon={<Plus size={13} />}>
@@ -188,6 +189,67 @@ export default function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Quick 4-Step Workflow Guide for Recruiters */}
+      {showGuide && (
+        <div className="bg-white border border-[#E5E5E0] rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-[#1A1A1A]">
+                Hướng Dẫn Quy Trình Tuyển Dụng Nhanh (4 Bước)
+              </h2>
+              <p className="text-[11px] text-[#6B6B66]">
+                Chọn trực tiếp từng bước bên dưới để bắt đầu thao tác ngay.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowGuide(false)}
+              className="text-[11px] font-medium text-[#6B6B66] hover:text-[#1A1A1A] px-2 py-1 rounded hover:bg-[#F7F7F5]"
+            >
+              Ẩn hướng dẫn
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <Link
+              href="/jobs?create=true"
+              className="p-3 rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] hover:border-[#0F766E]/50 hover:bg-[#F0FDFA]/40 transition-colors space-y-1"
+            >
+              <span className="text-[10px] font-bold text-[#0F766E] uppercase">Bước 1 • Đăng tin</span>
+              <p className="font-semibold text-[#1A1A1A]">Tạo Tin & Tách Tiêu Chí JD</p>
+              <p className="text-[11px] text-[#6B6B66]">Dán mô tả công việc để hệ thống lọc sẵn kỹ năng cần thiết.</p>
+            </Link>
+
+            <Link
+              href="/candidates"
+              className="p-3 rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] hover:border-[#0F766E]/50 hover:bg-[#F0FDFA]/40 transition-colors space-y-1"
+            >
+              <span className="text-[10px] font-bold text-[#0F766E] uppercase">Bước 2 • Xem hồ sơ</span>
+              <p className="font-semibold text-[#1A1A1A]">Kiểm Tra Điểm & Bằng Chứng CV</p>
+              <p className="text-[11px] text-[#6B6B66]">Xem ứng viên khớp kỹ năng nào kèm câu trích dẫn từ CV.</p>
+            </Link>
+
+            <Link
+              href="/kanban"
+              className="p-3 rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] hover:border-[#0F766E]/50 hover:bg-[#F0FDFA]/40 transition-colors space-y-1"
+            >
+              <span className="text-[10px] font-bold text-[#0F766E] uppercase">Bước 3 • Điều phối</span>
+              <p className="font-semibold text-[#1A1A1A]">Kéo Thả Trên Bảng Kanban</p>
+              <p className="text-[11px] text-[#6B6B66]">Chuyển ứng viên sang vòng phỏng vấn, đề xuất Offer hoặc từ chối.</p>
+            </Link>
+
+            <Link
+              href="/outbox"
+              className="p-3 rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] hover:border-[#0F766E]/50 hover:bg-[#F0FDFA]/40 transition-colors space-y-1"
+            >
+              <span className="text-[10px] font-bold text-[#0F766E] uppercase">Bước 4 • Gửi thư</span>
+              <p className="font-semibold text-[#1A1A1A]">Xem & Duyệt Thư Nháp</p>
+              <p className="text-[11px] text-[#6B6B66]">Kiểm tra lại thư mời/phản hồi trước khi gửi ra ngoài.</p>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* 1 Clean Table of Recent Pipeline Activity */}
       <div className="bg-white border border-[#E5E5E0] rounded-xl overflow-hidden shadow-xs">

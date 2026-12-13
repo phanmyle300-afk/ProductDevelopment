@@ -1,10 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Heart, Sparkles, ExternalLink } from "lucide-react";
+import { ShieldCheck, ExternalLink, X, Mail } from "lucide-react";
 
 export function CandidateFooter() {
+  const [infoModal, setInfoModal] = useState<"privacy" | "support" | null>(null);
+
   return (
     <footer className="bg-white border-t border-[#E5E5E0] mt-16 text-xs text-[#6B6B66]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
@@ -24,7 +26,7 @@ export function CandidateFooter() {
             </p>
             <div className="flex items-center gap-1.5 text-[11px] text-[#15803D] font-medium bg-[#F0FDF4] px-2.5 py-1 rounded-md border border-[#DCFCE7] inline-flex">
               <ShieldCheck size={13} />
-              <span>Tuân thủ bình đẳng EEOC & Zero-PII</span>
+              <span>Bảo vệ dữ liệu cá nhân & Đánh giá công bằng</span>
             </div>
           </div>
 
@@ -74,14 +76,22 @@ export function CandidateFooter() {
                 </Link>
               </li>
               <li>
-                <a href="#" onClick={(e) => { e.preventDefault(); alert("Hệ thống bảo vệ dữ liệu PII của ứng viên qua chế độ Blind Screening."); }} className="hover:text-[#0F766E]">
-                  Chính sách bảo mật PII
-                </a>
+                <button
+                  type="button"
+                  onClick={() => setInfoModal("privacy")}
+                  className="hover:text-[#0F766E] text-left"
+                >
+                  Chính sách bảo mật hồ sơ
+                </button>
               </li>
               <li>
-                <a href="#" onClick={(e) => { e.preventDefault(); alert("Mọi thắc mắc xin gửi về: careers@talentscout.ai"); }} className="hover:text-[#0F766E]">
+                <button
+                  type="button"
+                  onClick={() => setInfoModal("support")}
+                  className="hover:text-[#0F766E] text-left"
+                >
                   Hỗ trợ ứng viên
-                </a>
+                </button>
               </li>
             </ul>
           </div>
@@ -114,6 +124,65 @@ export function CandidateFooter() {
           </div>
         </div>
       </div>
+
+      {/* Clean In-page Info Modal */}
+      {infoModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E5E0] shadow-lg p-5 space-y-3 text-left">
+            <div className="flex items-center justify-between pb-2 border-b border-[#EFEFEA]">
+              <h3 className="text-sm font-bold text-[#1A1A1A] flex items-center gap-2">
+                {infoModal === "privacy" ? (
+                  <>
+                    <ShieldCheck size={16} className="text-[#0F766E]" />
+                    <span>Chính sách Bảo mật Hồ sơ Ứng viên</span>
+                  </>
+                ) : (
+                  <>
+                    <Mail size={16} className="text-[#0F766E]" />
+                    <span>Hỗ trợ Ứng viên</span>
+                  </>
+                )}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setInfoModal(null)}
+                className="p-1 rounded-lg text-[#6B6B66] hover:bg-[#F7F7F5]"
+                aria-label="Đóng hộp thoại"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {infoModal === "privacy" ? (
+              <p className="text-xs text-[#4A4A45] leading-relaxed">
+                Thông tin liên hệ cá nhân (họ tên, số điện thoại, email) của bạn được bảo vệ và hỗ trợ ẩn danh khi chuyên viên kỹ thuật đánh giá CV, giúp đảm bảo quá trình xét duyệt công bằng dựa trên năng lực thực tế.
+              </p>
+            ) : (
+              <div className="text-xs text-[#4A4A45] leading-relaxed space-y-2">
+                <p>
+                  Nếu bạn gặp khó khăn khi tải CV hoặc cần cập nhật thông tin đơn ứng tuyển, vui lòng liên hệ đội ngũ hỗ trợ qua email:
+                </p>
+                <a
+                  href="mailto:careers@talentscout.ai"
+                  className="inline-block font-semibold text-[#0F766E] hover:underline"
+                >
+                  careers@talentscout.ai
+                </a>
+              </div>
+            )}
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setInfoModal(null)}
+                className="px-4 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#115E59]"
+              >
+                Đã hiểu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

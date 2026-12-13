@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyServerSession, getUserCompanyIds } from "@/lib/auth-guard";
 
+function formatDbError(rawMessage?: string): string {
+  const msg = rawMessage || "";
+  if (msg.includes("<!DOCTYPE html") || msg.includes("hibernation-pool") || msg.includes("526")) {
+    return "Cơ sở dữ liệu Supabase hiện đang tạm ngủ hoặc gián đoạn kết nối (cần khôi phục project trên Supabase Dashboard nếu bị pause).";
+  }
+  return msg || "Không thể kết nối cơ sở dữ liệu.";
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { supabase, auth } = await verifyServerSession(request);
@@ -20,7 +28,7 @@ export async function GET(request: NextRequest) {
       const { data: jobs, error } = await query;
       if (error) {
         return NextResponse.json(
-          { error: `Lỗi truy vấn tin tuyển dụng: ${error.message}` },
+          { error: `Lỗi truy vấn tin tuyển dụng: ${formatDbError(error.message)}` },
           { status: 500 }
         );
       }
@@ -81,7 +89,7 @@ export async function GET(request: NextRequest) {
 
     if (publicError) {
       return NextResponse.json(
-        { error: `Lỗi truy vấn tin tuyển dụng: ${publicError.message}` },
+        { error: `Lỗi truy vấn tin tuyển dụng: ${formatDbError(publicError.message)}` },
         { status: 500 }
       );
     }

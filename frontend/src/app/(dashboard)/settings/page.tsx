@@ -66,8 +66,25 @@ export default function SettingsPage() {
   const [mandatoryPenalty, setMandatoryPenalty] = useState(25);
 
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [weightError, setWeightError] = useState<string | null>(null);
 
-  const handleSaveSettings = () => {
+  const totalWeight = weightSkills + weightExp + weightEdu + weightSemantic;
+
+  const handleResetDefaultWeights = () => {
+    setWeightSkills(40);
+    setWeightExp(25);
+    setWeightEdu(15);
+    setWeightSemantic(20);
+    setMandatoryPenalty(25);
+    setWeightError(null);
+  };
+
+  const handleSaveSettings = (validateWeights: boolean = false) => {
+    if (validateWeights && totalWeight !== 100) {
+      setWeightError(`Tổng 4 trọng số hiện đang là ${totalWeight}%. Vui lòng điều chỉnh để tổng đúng bằng 100%.`);
+      return;
+    }
+    setWeightError(null);
     try {
       localStorage.setItem("ts_blind_mode", String(blindDefault));
       localStorage.setItem(
@@ -297,12 +314,12 @@ export default function SettingsPage() {
           </div>
 
           <div className="pt-2 flex items-center justify-between">
-            <Button variant="primary" size="md" icon={<Save size={14} />} onClick={handleSaveSettings}>
+            <Button variant="primary" size="md" icon={<Save size={14} />} onClick={() => handleSaveSettings(false)}>
               Lưu Cấu Hình Bảo Mật
             </Button>
             {savedSuccess && (
               <span className="text-xs font-semibold text-[#15803D]">
-                Đã lưu cấu hình thành công!
+                Đã lưu cấu hình trên trình duyệt này!
               </span>
             )}
           </div>
@@ -332,6 +349,36 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-3">
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#FAFAF8] border border-[#E5E5E0]">
+                <span className="text-xs font-semibold text-[#1A1A1A]">
+                  Tổng 4 trọng số hiện tại:
+                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs font-bold px-2 py-0.5 rounded ${
+                      totalWeight === 100
+                        ? "bg-[#F0FDFA] text-[#0F766E] border border-[#CCFBF1]"
+                        : "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
+                    }`}
+                  >
+                    {totalWeight}% / 100%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetDefaultWeights}
+                    className="text-[11px] font-semibold text-[#0F766E] hover:underline"
+                  >
+                    Đặt lại chuẩn (40/25/15/20)
+                  </button>
+                </div>
+              </div>
+
+              {weightError && (
+                <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]">
+                  {weightError}
+                </div>
+              )}
+
               <div>
                 <div className="flex items-center justify-between mb-1 font-semibold">
                   <span>Trọng số Kỹ Năng (Skills):</span>
@@ -409,13 +456,13 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between">
-            <Button variant="primary" size="md" icon={<Save size={14} />} onClick={handleSaveSettings}>
+          <div className="pt-2 flex items-center justify-between gap-3">
+            <Button variant="primary" size="md" icon={<Save size={14} />} onClick={() => handleSaveSettings(true)}>
               Lưu Cấu Hình AI
             </Button>
             {savedSuccess && (
               <span className="text-xs font-semibold text-[#15803D]">
-                Đã lưu trọng số thành công!
+                Đã lưu trọng số thành công trên trình duyệt này!
               </span>
             )}
           </div>

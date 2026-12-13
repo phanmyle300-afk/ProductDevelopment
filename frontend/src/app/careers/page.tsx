@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   MapPin,
@@ -23,10 +24,19 @@ import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function CandidateLandingPage() {
+  const router = useRouter();
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("all");
   const [featuredJobs, setFeaturedJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const buildSearchHref = () => {
+    const params = new URLSearchParams();
+    if (keyword.trim()) params.set("q", keyword.trim());
+    if (location !== "all") params.set("location", location);
+    const qs = params.toString();
+    return qs ? `/careers/jobs?${qs}` : "/careers/jobs";
+  };
 
   useEffect(() => {
     async function loadJobs() {
@@ -111,6 +121,12 @@ export default function CandidateLandingPage() {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    router.push(buildSearchHref());
+                  }
+                }}
                 placeholder="Tìm vị trí, kỹ năng (Python, React, AI, DevOps...)"
                 className="w-full h-11 pl-10 pr-3 text-xs sm:text-sm bg-[#FAFAF8] sm:bg-transparent border sm:border-none rounded-xl sm:rounded-none text-[#1A1A1A] placeholder-[#9E9E98] focus:outline-none"
               />
@@ -132,7 +148,7 @@ export default function CandidateLandingPage() {
               </select>
             </div>
 
-            <Link href={`/careers/jobs?q=${encodeURIComponent(keyword)}`} className="w-full sm:w-auto">
+            <Link href={buildSearchHref()} className="w-full sm:w-auto">
               <Button variant="primary" size="lg" className="w-full sm:w-auto rounded-xl">
                 <span>Tìm Việc Ngay</span>
               </Button>

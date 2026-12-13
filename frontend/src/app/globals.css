@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --bg-main: #FAFAF8;
@@ -36,7 +36,7 @@
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
@@ -139,6 +139,43 @@ body {
   }
 }
 
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(320%);
+    opacity: 0;
+  }
+}
+
 .animate-fade-in-down {
   animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -163,6 +200,19 @@ body {
   animation: floatGentle 5.5s ease-in-out 0.5s infinite;
 }
 
+.animate-pulse-glow {
+  animation: pulseGlow 7s ease-in-out infinite;
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: barGrow 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 4.5s ease-in-out infinite;
+}
+
 .delay-100 {
   animation-delay: 100ms;
 }
@@ -172,11 +222,15 @@ body {
 }
 
 .delay-300 {
-  animation-delay: 300ms;
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
 }
 
 .delay-400 {
   animation-delay: 400ms;
+}
+
+.delay-500 {
+  animation-delay: 500ms;
 }
 
 /* Reduced motion accessibility */
@@ -186,7 +240,10 @@ body {
   .animate-fade-in,
   .animate-float-1,
   .animate-float-2,
-  .animate-float-3 {
+  .animate-float-3,
+  .animate-pulse-glow,
+  .animate-bar-grow,
+  .animate-scan-sweep {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;

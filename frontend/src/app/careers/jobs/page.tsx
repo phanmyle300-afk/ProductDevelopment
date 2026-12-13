@@ -37,34 +37,64 @@ export default function CandidateJobsPage() {
   const [locationFilter, setLocationFilter] = useState("all");
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadJobs = async () => {
+    try {
+      setLoading(true);
+      setLoadError(null);
+      const res = await fetch("/api/jobs");
+      const data = await res.json();
+      if (!res.ok) {
+        setLoadError(data.error || "Không thể tải danh sách việc làm từ máy chủ.");
+        setJobs([]);
+        return;
+      }
+      const items: JobItem[] = (data.jobs || []).map((j: any) => ({
+        id: j.id,
+        title: j.title,
+        department: j.department || "Chung",
+        location: j.location || "Toàn quốc",
+        type: "Toàn thời gian",
+        salary: j.salary_min && j.salary_max ? `${j.salary_min.toLocaleString()} - ${j.salary_max.toLocaleString()} VND` : "Thỏa thuận",
+        skills: ["Chuyên môn"],
+        posted: j.created_at ? new Date(j.created_at).toLocaleDateString("vi-VN") : "Gần đây",
+        urgent: false,
+        desc: j.description || "Vị trí tuyển dụng hấp dẫn tại TalentScout.",
+      }));
+      setJobs(items);
+    } catch (err: any) {
+      console.error("Lỗi nạp tin tuyển dụng:", err);
+      setLoadError("Không thể kết nối máy chủ để tải việc làm. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function loadJobs() {
-      try {
-        setLoading(true);
-        const res = await fetch("/api/jobs");
-        if (res.ok) {
-          const data = await res.json();
-          const items: JobItem[] = (data.jobs || []).map((j: any) => ({
-            id: j.id,
-            title: j.title,
-            department: j.department || "Chung",
-            location: j.location || "Toàn quốc",
-            type: "Toàn thời gian",
-            salary: j.salary_min && j.salary_max ? `${j.salary_min.toLocaleString()} - ${j.salary_max.toLocaleString()} VND` : "Thỏa thuận",
-            skills: ["Chuyên môn"],
-            posted: j.created_at ? new Date(j.created_at).toLocaleDateString("vi-VN") : "Gần đây",
-            urgent: false,
-            desc: j.description || "Vị trí tuyển dụng hấp dẫn tại TalentScout.",
-          }));
-          setJobs(items);
-        }
-      } catch (err) {
-        console.error("Lỗi nạp tin tuyển dụng:", err);
-      } finally {
-        setLoading(false);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q");
+      const deptParam = params.get("dept");
+      const locParam = params.get("location");
+      const typeParam = params.get("type");
+
+      if (qParam) setKeyword(qParam);
+      if (deptParam) {
+        if (deptParam.toLowerCase().includes("ai")) setDeptFilter("AI");
+        else setDeptFilter(deptParam);
       }
-    }
+      if (locParam) {
+        const lower = locParam.toLowerCase();
+        if (lower === "hanoi" || lower.includes("hà nội")) setLocationFilter("Hà Nội");
+        else if (lower === "hcm" || lower.includes("hồ chí minh")) setLocationFilter("Hồ Chí Minh");
+        else if (lower === "remote") setLocationFilter("Remote");
+        else setLocationFilter(locParam);
+      } else if (typeParam?.toLowerCase() === "remote") {
+        setLocationFilter("Remote");
+      }
+    } catch {}
+
     loadJobs();
   }, []);
 
@@ -143,7 +173,22 @@ export default function CandidateJobsPage() {
       </Card>
 
       {/* Jobs List Grid */}
-      {filteredJobs.length === 0 ? (
+      {loading ? (
+        <Card padding="lg" className="rounded-2xl text-center text-xs text-[#6B6B66]">
+          Đang tải danh sách việc làm mới nhất...
+        </Card>
+      ) : loadError ? (
+        <EmptyState
+          icon={<Briefcase size={22} />}
+          title="Không tải được danh sách việc làm"
+          description={loadError}
+          action={
+            <Button variant="outline" size="sm" onClick={loadJobs}>
+              Thử Lại
+            </Button>
+          }
+        />
+      ) : filteredJobs.length === 0 ? (
         <EmptyState
           icon={<Briefcase size={22} />}
           title={jobs.length === 0 ? "Chưa có tin tuyển dụng nào" : "Không tìm thấy vị trí tuyển dụng phù hợp"}
@@ -210,6 +255,11 @@ export default function CandidateJobsPage() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0">
+                <Link href={`/careers/jobs/${job.id}`}>
+                  <Button variant="outline" size="md" className="rounded-xl font-semibold">
+                    Xem chi tiết
+                  </Button>
+                </Link>
                 <Link href={`/careers/jobs/${job.id}/apply`}>
                   <Button variant="primary" size="md" className="rounded-xl font-bold flex items-center gap-1.5">
                     <span>Nộp Đơn</span>
