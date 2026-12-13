@@ -574,9 +574,9 @@ async def screen_candidate_for_job(
     # Step 1: Hard filters
     hard_filter_res = evaluate_hard_filters(candidate_data, job_data)
 
-    # Step 2: Skill matching
-    mandatory_skills = job_data.get("mandatory_skills", [])
-    preferred_skills = job_data.get("preferred_skills", [])
+    # Step 2: Skill matching (support both mandatory_skills and required_skills keys)
+    mandatory_skills = job_data.get("mandatory_skills") or job_data.get("required_skills") or []
+    preferred_skills = job_data.get("preferred_skills") or []
     cand_skills = candidate_data.get("skills", [])
 
     matched_req, missing_req, matched_pref, evidence_items = match_skills(
