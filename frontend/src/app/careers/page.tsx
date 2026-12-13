@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export default function CandidateLandingPage() {
   const router = useRouter();
@@ -98,22 +99,22 @@ export default function CandidateLandingPage() {
     <div className="space-y-16">
       {/* 1. Hero Section */}
       <section className="text-center pt-8 md:pt-14 pb-8 max-w-4xl mx-auto space-y-6">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] text-xs font-semibold text-[#0F766E]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] text-xs font-semibold text-[#0F766E] animate-fade-in-up">
           <Sparkles size={14} />
           <span>Nền tảng tuyển dụng thông minh thế hệ mới</span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1A1A1A] tracking-tight leading-[1.2]">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#1A1A1A] tracking-tight leading-[1.2] animate-fade-in-up delay-100">
           Tìm Vị Trí Nâng Tầm <br className="hidden sm:inline" />
           <span className="text-[#0F766E]">Sự Nghiệp Công Nghệ</span> Của Bạn
         </h1>
 
-        <p className="text-sm md:text-base text-[#6B6B66] max-w-2xl mx-auto leading-relaxed">
+        <p className="text-sm md:text-base text-[#6B6B66] max-w-2xl mx-auto leading-relaxed animate-fade-in-up delay-200">
           Khám phá những cơ hội việc làm hấp dẫn nhất với văn hóa cởi mở, chế độ đãi ngộ cạnh tranh và quy trình tuyển dụng minh bạch, tôn trọng ứng viên.
         </p>
 
         {/* Search Bar Container */}
-        <div className="p-2.5 sm:p-3 bg-white border border-[#E5E5E0] rounded-2xl shadow-sm max-w-3xl mx-auto">
+        <div className="p-2.5 sm:p-3 bg-white border border-[#E5E5E0] rounded-2xl shadow-sm max-w-3xl mx-auto animate-fade-in-up delay-300">
           <div className="flex flex-col sm:flex-row items-center gap-2">
             <div className="relative flex-1 w-full">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9E9E98]" />
@@ -173,7 +174,7 @@ export default function CandidateLandingPage() {
 
       {/* 2. Featured Jobs Section */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs font-semibold text-[#0F766E] uppercase tracking-wider">
@@ -193,7 +194,7 @@ export default function CandidateLandingPage() {
             <span>Xem tất cả vị trí ({featuredJobs.length})</span>
             <ArrowRight size={14} />
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Jobs Grid */}
         {featuredJobs.length === 0 ? (
@@ -204,52 +205,53 @@ export default function CandidateLandingPage() {
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {featuredJobs.map((job) => (
-              <Card
-                key={job.id}
-                padding="lg"
-                className="rounded-2xl hover:border-[#0F766E]/50 transition-all group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div>
-                      <span className="text-xs font-medium text-[#6B6B66] block mb-0.5">
-                        {job.department}
+            {featuredJobs.map((job, idx) => (
+              <ScrollReveal key={job.id} delay={idx * 90} className="h-full">
+                <Card
+                  padding="lg"
+                  className="h-full rounded-2xl hover:border-[#0F766E]/50 hover:-translate-y-1 hover:shadow-md transition-all duration-300 group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div>
+                        <span className="text-xs font-medium text-[#6B6B66] block mb-0.5">
+                          {job.department}
+                        </span>
+                        <Link
+                          href={`/careers/jobs/${job.id}`}
+                          className="text-base font-bold text-[#1A1A1A] group-hover:text-[#0F766E] transition-colors block"
+                        >
+                          {job.title}
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B6B66] mb-4">
+                      <span className="flex items-center gap-1">
+                        <MapPin size={13} className="text-[#0F766E]" /> {job.location}
                       </span>
-                      <Link
-                        href={`/careers/jobs/${job.id}`}
-                        className="text-base font-bold text-[#1A1A1A] group-hover:text-[#0F766E] transition-colors block"
-                      >
-                        {job.title}
-                      </Link>
+                      <span>•</span>
+                      <span>{job.type}</span>
+                      <span>•</span>
+                      <span className="font-semibold text-[#1A1A1A]">
+                        {job.salary}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B6B66] mb-4">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={13} className="text-[#0F766E]" /> {job.location}
+                  <div className="pt-4 border-t border-[#EFEFEA] flex items-center justify-between">
+                    <span className="text-[11px] text-[#9E9E98]">
+                      Đăng ngày: {job.posted}
                     </span>
-                    <span>•</span>
-                    <span>{job.type}</span>
-                    <span>•</span>
-                    <span className="font-semibold text-[#1A1A1A]">
-                      {job.salary}
-                    </span>
+
+                    <Link href={`/careers/jobs/${job.id}/apply`}>
+                      <Button variant="outline" size="sm" className="rounded-xl">
+                        Nộp Đơn Ứng Tuyển
+                      </Button>
+                    </Link>
                   </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#EFEFEA] flex items-center justify-between">
-                  <span className="text-[11px] text-[#9E9E98]">
-                    Đăng ngày: {job.posted}
-                  </span>
-
-                  <Link href={`/careers/jobs/${job.id}/apply`}>
-                    <Button variant="outline" size="sm" className="rounded-xl">
-                      Nộp Đơn Ứng Tuyển
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
+                </Card>
+              </ScrollReveal>
             ))}
           </div>
         )}
@@ -257,7 +259,7 @@ export default function CandidateLandingPage() {
 
       {/* 3. Steps / Process Section */}
       <section className="space-y-8 pt-6">
-        <div className="text-center max-w-xl mx-auto space-y-2">
+        <ScrollReveal className="text-center max-w-xl mx-auto space-y-2">
           <span className="text-xs font-semibold text-[#0F766E] uppercase tracking-wider">
             Quy Trình Chuẩn ATS
           </span>
@@ -267,29 +269,31 @@ export default function CandidateLandingPage() {
           <p className="text-xs sm:text-sm text-[#6B6B66]">
             TalentScout giúp bạn tiết kiệm thời gian, bảo vệ dữ liệu cá nhân và luôn biết rõ trạng thái hồ sơ của mình.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {steps.map((st) => {
+          {steps.map((st, idx) => {
             const Icon = st.icon;
             return (
-              <Card key={st.step} padding="lg" className="rounded-2xl space-y-3 relative overflow-hidden">
-                <span className="text-3xl font-black text-[#F0FDFA] absolute right-4 top-3 select-none pointer-events-none">
-                  {st.step}
-                </span>
+              <ScrollReveal key={st.step} delay={idx * 90} className="h-full">
+                <Card padding="lg" className="h-full rounded-2xl space-y-3 relative overflow-hidden hover:border-[#0F766E]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                  <span className="text-3xl font-black text-[#F0FDFA] absolute right-4 top-3 select-none pointer-events-none">
+                    {st.step}
+                  </span>
 
-                <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                  <Icon size={20} />
-                </div>
+                  <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+                    <Icon size={20} />
+                  </div>
 
-                <h4 className="font-bold text-sm text-[#1A1A1A]">
-                  {st.title}
-                </h4>
+                  <h4 className="font-bold text-sm text-[#1A1A1A]">
+                    {st.title}
+                  </h4>
 
-                <p className="text-xs text-[#6B6B66] leading-relaxed">
-                  {st.desc}
-                </p>
-              </Card>
+                  <p className="text-xs text-[#6B6B66] leading-relaxed">
+                    {st.desc}
+                  </p>
+                </Card>
+              </ScrollReveal>
             );
           })}
         </div>

@@ -29,6 +29,10 @@
   --info-bg: #ECFEFF;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -222,7 +226,7 @@ body {
 }
 
 .delay-300 {
-  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+  animation-delay: 300ms;
 }
 
 .delay-400 {
@@ -242,10 +246,13 @@ body {
   .animate-float-2,
   .animate-float-3,
   .animate-pulse-glow,
-  .animate-bar-grow,
-  .animate-scan-sweep {
+  .animate-bar-grow {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
+  }
+  .animate-scan-sweep {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
