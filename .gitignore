@@ -50,8 +50,10 @@ out/
 
 # TalentScout Resume & Candidate Data (Strict PII Protection)
 data/resumes/
+**/data/resumes/
 data/outbox/
 data/cache/
+*.tsbuildinfo
 
 # IDE & OS
 .vscode/

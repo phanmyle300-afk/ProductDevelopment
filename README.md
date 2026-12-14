@@ -1,7 +1,9 @@
 # TalentScout — Hệ Thống Quản Lý Tuyển Dụng & Sàng Lọc Hồ Sơ Ứng Viên Thông Minh (AI ATS)
 
-> Đồ án môn học: **Phát triển Sản phẩm Ứng dụng AI (AI Product Development)**  
-> Đề tài: **TalentScout — Nền tảng Quản trị Tuyển dụng và Sàng lọc Hồ sơ Ứng viên Minh bạch (XAI) & Công bằng (Blind Screening)**
+> Đồ án học phần: **Phát triển Sản phẩm Ứng dụng Trí tuệ Nhân tạo (AI Product Development)**  
+> Đề tài: **TalentScout — Nền tảng Quản trị Tuyển dụng và Sàng lọc Hồ sơ Ứng viên Minh bạch (XAI) & Công bằng (Blind Screening)**  
+> Sinh viên thực hiện: **Phan Thị Mỹ Lệ** — Mã SV: **23IT140**  
+> Giảng viên hướng dẫn: **ThS. Lê Thành Công**
 
 ---
 
@@ -32,27 +34,27 @@ ProductDevelopment/
 ├── frontend/                              # Next.js 14 App Router + TypeScript + Tailwind CSS (Chạy chính khi demo)
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── page.tsx                   # Trang chủ giới thiệu
-│   │   │   ├── login/, (auth)/register/   # Đăng nhập & Đăng ký (chống Open Redirect)
+│   │   │   ├── page.tsx                   # Trang chủ giới thiệu tương tác + ScrollReveal & Blind Mode demo
+│   │   │   ├── login/, (auth)/register/   # Đăng nhập & Đăng ký 2 vai trò (chống Open Redirect)
 │   │   │   ├── careers/ & (candidate)/    # Cổng việc làm công khai, nộp CV & theo dõi đơn ứng tuyển
-│   │   │   ├── (dashboard)/               # Recruiter Studio (Dashboard, Jobs, Candidates, Kanban, Outbox...)
-│   │   │   └── api/                       # Next.js API Route Handlers (Supabase + RLS + CLI)
-│   │   ├── components/                    # Sidebar (5 mục Recruiter / 3 mục Candidate), Navbar, UI Kit
+│   │   │   ├── (dashboard)/               # Recruiter Studio (12 màn hình: Dashboard, Jobs, Kanban, Outbox...)
+│   │   │   └── api/                       # 20 Next.js API Route Handlers (Supabase + RLS + CLI)
+│   │   ├── components/                    # Sidebar (12 mục Recruiter / 3 nhóm), CandidateHeader (3 mục), ScrollReveal, UI Kit
 │   │   ├── lib/                           # auth-guard.ts, skill-matcher.ts, auth-storage.ts
 │   │   └── middleware.ts                  # Bảo vệ route & phân quyền chéo vai trò
-│   └── tests/                             # Unit test cho skill-matcher.ts (Node --test)
+│   └── tests/                             # Unit test cho skill-matcher.ts (skill-matcher.test.mjs)
 ├── backend/                               # Lõi Python xử lý tài liệu & Bộ test FastAPI tham chiếu
 │   ├── app/services/
 │   │   ├── parse_cli.py                   # CLI được Next.js gọi trực tiếp qua execFile để bóc tách CV
 │   │   └── resume_parser.py               # PyMuPDF + python-docx + Anti-Prompt-Injection
-│   └── tests/                             # Bộ kiểm thử Pytest (38 test cases)
+│   └── tests/                             # Bộ kiểm thử Pytest (39 test cases trên 7 tệp)
 ├── supabase/                              # Chính sách bảo mật & dữ liệu Supabase
 │   ├── migrations/                        # RLS Policies (20261118) & Email Outbox (20261119)
-│   ├── tests/rls_tests.sql                # Kịch bản kiểm thử phân quyền RLS
+│   ├── tests/rls_tests.sql                # Kịch bản kiểm thử phân quyền RLS (12 ca test)
 │   └── seed.sql                           # Dữ liệu mẫu tham khảo
 ├── prompts/                               # Bộ mẫu Prompt Engineering chuẩn hóa (NER, XAI, Outreach)
 ├── scripts/                               # Thực hành Lab 2 (Prompt Engineering) & Lab 3 Demo
-├── docs/                                  # PRD, Architecture, UI/UX, Research, Roadmap, AI Evidence Log, Báo cáo
+├── docs/                                  # PRD, Architecture, UI/UX, Research, Roadmap, AI Evidence Log, User Guide
 └── .agents/                               # 66 Agent Skills & quy chuẩn vận hành AI Agent
 ```
 
@@ -92,7 +94,8 @@ npx tsc --noEmit
 npm run build
 
 # 2. Chạy Unit Test cho động cơ so khớp kỹ năng (skill-matcher.ts)
-node --test tests/skill-matcher.test.ts
+npm test
+# (hoặc: node --test tests/skill-matcher.test.mjs)
 
 # 3. Chạy bộ kiểm thử Pytest ở backend (từ thư mục gốc)
 cd ..
@@ -110,6 +113,18 @@ python -m pytest backend/tests
 - **Đặc tả Giao diện UI/UX:** [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md)
 - **Lộ trình AI & Nguyên tắc Đạo đức (EEOC Four-Fifths):** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **Nhật ký Minh chứng Sử dụng AI & Prompt Engineering:** [docs/AI_EVIDENCE_LOG.md](docs/AI_EVIDENCE_LOG.md)
+- **Hướng dẫn Sử dụng Toàn bộ Hệ thống:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 - **Bộ mẫu Prompt chuẩn hóa:** [prompts/README.md](prompts/README.md)
 - **Thực hành Lab 2 (Prompt Engineering):** `python scripts/lab2_prompt_engineering.py`
 - **Thực hành Lab 3 (Product Demo):** `python scripts/lab3_product_demo.py`
+
+---
+
+### 📋 Đối Chiếu Đề Cương & Chuẩn Đầu Ra Học Phần (CLOs 1–4)
+
+| Chuẩn đầu ra / Chương học phần | Minh chứng cụ thể trong Repository |
+| :--- | :--- |
+| **CLO1** — Khả năng, hạn chế, rủi ro & AI có trách nhiệm | Phân tích rủi ro Hallucination, Indirect Prompt Injection, Bias & 4 nguyên tắc Responsible AI (`Human-in-the-Loop`, `Zero-PII`, `Blind Screening`, `EEOC Four-Fifths`) trong [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PRD.md](docs/PRD.md) và [AGENTS.md](AGENTS.md). |
+| **CLO2** — Vận dụng Prompt Engineering & lưu minh chứng AI | 66 Agent Skills ([.agents/AGENTS.md](.agents/AGENTS.md)), bộ prompt sandboxing `<cv_content>` + Few-Shot + CoT + JSON Schema ([prompts/](prompts/README.md)), kịch bản so sánh thực nghiệm [scripts/lab2_prompt_engineering.py](scripts/lab2_prompt_engineering.py) và nhật ký cải tiến [docs/AI_EVIDENCE_LOG.md](docs/AI_EVIDENCE_LOG.md). |
+| **CLO3** — Phân tích, thiết kế, phản biện & cải tiến kết quả AI | Tài liệu đặc tả đầy đủ ([docs/RESEARCH.md](docs/RESEARCH.md), [docs/PRD.md](docs/PRD.md), [docs/UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)); phản biện tinh gọn kiến trúc sang Next.js + Supabase RLS và sửa 6 nhóm lỗi từ mã nguồn AI sinh ([docs/AI_EVIDENCE_LOG.md](docs/AI_EVIDENCE_LOG.md)). |
+| **CLO4** — Sản phẩm hoàn thiện vận hành thực tế & tài liệu chuyển giao | 46 routes Next.js 14 App Router + 20 API routes (`frontend/`), Python CLI bóc tách PDF/DOCX (`backend/app/services/parse_cli.py`), RLS (`supabase/migrations/`), **39/39 Pytest** + **4/4 JS unit test** PASS và hướng dẫn [docs/USER_GUIDE.md](docs/USER_GUIDE.md). |

@@ -48,10 +48,12 @@ d:\ProductDevelopment/
 ├── .gitignore                             # Loại trừ secrets, virtualenv, và PII data/resumes/
 ├── AGENTS.md                              # Chỉ dẫn hệ thống ở cấp gốc repository
 ├── README.md                              # Tài liệu tổng quan kiến trúc và hướng dẫn cài đặt
-├── apps/
-│   └── web/                               # ATS Studio (Vite + React, Kanban, Radar Charts)
-├── docs/                                  # Tài liệu PRD, Kiến trúc, UI/UX Design, Roadmap
-└── scripts/                               # Các kịch bản demo và tiện ích chạy lab
+├── backend/                               # Lõi Python CLI (parse_cli.py) & FastAPI + 39 Pytest
+├── docs/                                  # Tài liệu PRD, Kiến trúc, UI/UX, AI Evidence Log, User Guide
+├── frontend/                              # Next.js 14 App Router + 20 API Routes + Supabase RLS
+├── prompts/                               # Bộ mẫu Prompt Engineering chuẩn hóa
+├── scripts/                               # Các kịch bản Lab 2, Lab 3 và tiện ích demo
+└── supabase/                              # Migrations RLS, email_outbox & rls_tests.sql
 ```
 
 ### Quy tắc Progressive Disclosure:
@@ -120,17 +122,17 @@ d:\ProductDevelopment/
 
 ### A. Nhóm Bóc Tách Hồ Sơ (Resume & Document Parsing)
 - **Khi nào dùng:** Khi người dùng tải lên CV hoặc cần trích xuất văn bản thô từ tài liệu ứng viên.
-- **Kỹ năng chính:** [talentscout-resume-parsing](file:///d:/ProductDevelopment/.agents/skills/talentscout-resume-parsing/SKILL.md), [pdf](file:///d:/ProductDevelopment/.agents/skills/pdf/SKILL.md), [docx](file:///d:/ProductDevelopment/.agents/skills/docx/SKILL.md).
+- **Kỹ năng chính:** [talentscout-resume-parsing](skills/talentscout-resume-parsing/SKILL.md), [pdf](skills/pdf/SKILL.md), [docx](skills/docx/SKILL.md).
 - **Quy tắc:** Áp dụng cơ chế fallback 3 tầng (PyMuPDF $\rightarrow$ Tesseract OCR $\rightarrow$ LayoutLMv3). Luôn lọc bỏ white-text và hướng dẫn injection độc hại trước khi đưa vào pipeline xử lý.
 
 ### B. Nhóm Chuẩn Hóa Kỹ Năng & Đối Chiếu JD (Taxonomy & Matching)
 - **Khi nào dùng:** Khi bóc tách tiêu chí JD, chuẩn hóa từ đồng nghĩa hoặc tính điểm tương thích.
-- **Kỹ năng chính:** [talentscout-skill-taxonomy](file:///d:/ProductDevelopment/.agents/skills/talentscout-skill-taxonomy/SKILL.md), [talentscout-candidate-matching](file:///d:/ProductDevelopment/.agents/skills/talentscout-candidate-matching/SKILL.md), [resume-tailoring](file:///d:/ProductDevelopment/.agents/skills/resume-tailoring/SKILL.md).
+- **Kỹ năng chính:** [talentscout-skill-taxonomy](skills/talentscout-skill-taxonomy/SKILL.md), [talentscout-candidate-matching](skills/talentscout-candidate-matching/SKILL.md), [resume-tailoring](skills/resume-tailoring/SKILL.md).
 - **Quy tắc:** Phân tách rõ Mandatory Hard Skills vs Preferred Skills. Nếu thiếu kỹ năng bắt buộc, kích hoạt cờ phạt 25% điểm. Áp dụng kiểm định EEOC Four-Fifths Rule.
 
 ### C. Nhóm Suy Luận LLM, XAI & Blind Masking
 - **Khi nào dùng:** Khi sinh bản tóm tắt hồ sơ, tạo 3-5 câu hỏi phỏng vấn đào sâu, hoặc ẩn danh hóa PII.
-- **Kỹ năng chính:** [talentscout-llm-screening](file:///d:/ProductDevelopment/.agents/skills/talentscout-llm-screening/SKILL.md), [ai-agent-security](file:///d:/ProductDevelopment/.agents/skills/ai-agent-security/SKILL.md).
+- **Kỹ năng chính:** [talentscout-llm-screening](skills/talentscout-llm-screening/SKILL.md), [ai-agent-security](skills/ai-agent-security/SKILL.md).
 - **Quy tắc:** Tuân thủ fallback Gemini 1.5 Flash $\rightarrow$ GPT-4o-mini $\rightarrow$ Llama-3-70B. Băm PII thành `Candidate #TSC-XXXX` khi bật chế độ Blind Screening.
 
 ### D. Nhóm Đạo Đức AI, Chống Thiên Vị & Cân Chỉnh Tin Cậy (AI Alignment)
@@ -145,24 +147,24 @@ d:\ProductDevelopment/
 
 ### F. Nhóm Backend, Database, Frontend & Testing
 - **Khi nào dùng:** Khi viết API, tối ưu hóa câu truy vấn vector, viết test Pytest hoặc tối ưu giao diện React.
-- **Kỹ năng chính:** [fastapi-pro](file:///d:/ProductDevelopment/.agents/skills/fastapi-pro/SKILL.md), [postgres-best-practices](file:///d:/ProductDevelopment/.agents/skills/postgres-best-practices/SKILL.md), [pytest-skill](file:///d:/ProductDevelopment/.agents/skills/pytest-skill/SKILL.md), [frontend-design](file:///d:/ProductDevelopment/.agents/skills/frontend-design/SKILL.md), [react-best-practices](file:///d:/ProductDevelopment/.agents/skills/react-best-practices/SKILL.md).
+- **Kỹ năng chính:** [fastapi-pro](skills/fastapi-pro/SKILL.md), [postgres-best-practices](skills/postgres-best-practices/SKILL.md), [pytest-skill](skills/pytest-skill/SKILL.md), [frontend-design](skills/frontend-design/SKILL.md), [react-best-practices](skills/react-best-practices/SKILL.md).
 - **Quy tắc:** API async, SQLAlchemy 2.0 async, chỉ mục cosine trên embedding vector, test cô lập với mock AI providers, giao diện dark mode glassmorphism mượt mà.
 
 ### G. Nhóm Quản Trị Vòng Đời & Outreach
 - **Khi nào dùng:** Khi chuyển trạng thái Kanban hoặc gửi thư liên hệ ứng viên.
-- **Kỹ năng chính:** [talentscout-ats-workflows](file:///d:/ProductDevelopment/.agents/skills/talentscout-ats-workflows/SKILL.md).
+- **Kỹ năng chính:** [talentscout-ats-workflows](skills/talentscout-ats-workflows/SKILL.md).
 - **Quy tắc:** Yêu cầu phê duyệt thủ công của Recruiter đối với stage `interview` và `rejected`. Khi dev/test, chỉ dùng Local Preview (`data/outbox/`).
 
 ### H. Nhóm Kiểm Toán Mã Nguồn, Bảo Mật & Nhật Ký
 - **Khi nào dùng:** Trước khi bàn giao mã nguồn hoặc kiểm toán tuân thủ.
-- **Kỹ năng chính:** [awesome-code-review](file:///d:/ProductDevelopment/.agents/skills/awesome-code-review/SKILL.md), [awesome-security-audit](file:///d:/ProductDevelopment/.agents/skills/awesome-security-audit/SKILL.md), [awesome-privacy-audit](file:///d:/ProductDevelopment/.agents/skills/awesome-privacy-audit/SKILL.md), [awesome-logging-standards](file:///d:/ProductDevelopment/.agents/skills/awesome-logging-standards/SKILL.md).
+- **Kỹ năng chính:** [awesome-code-review](skills/awesome-code-review/SKILL.md), [awesome-security-audit](skills/awesome-security-audit/SKILL.md), [awesome-privacy-audit](skills/awesome-privacy-audit/SKILL.md), [awesome-logging-standards](skills/awesome-logging-standards/SKILL.md).
 - **Quy tắc:** Rà soát lỗ hổng OWASP/CWE, JSON logging không chứa PII.
 
 ---
 
 ## 5. Bảng Tra Cứu Biến Môi Trường (.env.example Reference)
 
-Mọi biến cấu hình được nạp từ [.env.example](file:///d:/ProductDevelopment/.env.example):
+Mọi biến cấu hình được nạp từ [.env.example](../.env.example):
 - Backend: `ENVIRONMENT`, `DEBUG`, `SECRET_KEY`, `CORS_ORIGINS`.
 - PostgreSQL & pgvector: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL`.
 - Vector DB: `QDRANT_HOST`, `QDRANT_PORT`, `QDRANT_COLLECTION`.

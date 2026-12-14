@@ -2,12 +2,12 @@
   "name": "talentscout-ai-ats",
   "version": "1.0.0",
   "description": "TalentScout - Nền tảng Quản trị Tuyển dụng và Sàng lọc Hồ sơ Ứng viên Thông minh bằng AI",
-  "main": "scripts/serve.js",
   "scripts": {
-    "dev": "node scripts/serve.js",
-    "web": "node scripts/serve.js",
-    "start": "node scripts/serve.js",
-    "serve": "node scripts/serve.js"
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix frontend run start",
+    "lint": "npm --prefix frontend run lint",
+    "test": "npm --prefix frontend test"
   },
   "keywords": [
     "ats",

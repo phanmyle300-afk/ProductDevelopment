@@ -43,7 +43,7 @@ Trong giai đoạn đầu khởi tạo ý tưởng bằng AI, hệ thống từn
 
 ## 2. Sơ Đồ Thực Thể Quan Hệ Thực Tế (Supabase ERD)
 
-Cấu trúc cơ sở dữ liệu thực tế được bảo vệ bởi RLS trong [supabase/migrations/20261118_rls_policies.sql](file:///d:/ProductDevelopment/supabase/migrations/20261118_rls_policies.sql) và [supabase/migrations/20261119_create_email_outbox.sql](file:///d:/ProductDevelopment/supabase/migrations/20261119_create_email_outbox.sql):
+Cấu trúc cơ sở dữ liệu thực tế được bảo vệ bởi RLS trong [supabase/migrations/20261118_rls_policies.sql](../supabase/migrations/20261118_rls_policies.sql) và [supabase/migrations/20261119_create_email_outbox.sql](../supabase/migrations/20261119_create_email_outbox.sql):
 
 ```mermaid
 erDiagram
@@ -179,7 +179,7 @@ sequenceDiagram
 ## 4. Cơ Chế Bảo Mật, Phân Quyền & Blind Screening
 
 1. **Xác Thực Phía Máy Chủ (Server-Side Session Verification):**
-   - Mọi Route Handler gọi `verifyServerSession()` tại [frontend/src/lib/auth-guard.ts](file:///d:/ProductDevelopment/frontend/src/lib/auth-guard.ts), xác thực JWT bằng `supabase.auth.getUser()` và truy vấn vai trò trực tiếp từ bảng `company_members` / `users` (không tin cookie phía client hay `user_metadata` cho quyết định phân quyền).
+   - Mọi Route Handler gọi `verifyServerSession()` tại [frontend/src/lib/auth-guard.ts](../frontend/src/lib/auth-guard.ts), xác thực JWT bằng `supabase.auth.getUser()` và truy vấn vai trò trực tiếp từ bảng `company_members` / `users` (không tin cookie phía client hay `user_metadata` cho quyết định phân quyền).
    - `middleware.ts` chặn truy cập chéo vai trò giữa Recruiter và Candidate, đồng thời `login/page.tsx` kiểm tra URL tương đối chống tấn công **Open Redirect**.
 2. **Row Level Security (RLS) & IDOR Protection:**
    - Recruiter chỉ truy cập được `jobs`, `applications`, `resumes`, `interviews`, `offers`, `email_outbox` thuộc `company_id` của mình qua `canAccessApplication` và `canAccessResume`.
@@ -187,4 +187,4 @@ sequenceDiagram
 3. **Blind Screening (`Candidate #TSC-XXXX`):**
    - Hàm `generateBlindCode`, `applyBlindScreening`, `sanitizeRawTextPII` ẩn họ tên, email, số điện thoại trên `/dashboard`, `/candidates`, `/candidates/[id]`, `/jobs/[id]`, `/jobs/[id]/matches`, `/kanban`, `/outbox`, `/screening`.
 4. **Phòng Thủ Prompt Injection:**
-   - [backend/app/services/resume_parser.py](file:///d:/ProductDevelopment/backend/app/services/resume_parser.py) rà soát và thay thế các chỉ thị độc hại (`ignore previous instructions`, `system override`, `give 100%`...) bằng `[BỊ_LỌC_CHỈ_DẪN_KHÔNG_HỢP_LỆ]` trước khi lưu dữ liệu bóc tách.
+   - [backend/app/services/resume_parser.py](../backend/app/services/resume_parser.py) rà soát và thay thế các chỉ thị độc hại (`ignore previous instructions`, `system override`, `give 100%`...) bằng `[BỊ_LỌC_CHỈ_DẪN_KHÔNG_HỢP_LỆ]` trước khi lưu dữ liệu bóc tách.

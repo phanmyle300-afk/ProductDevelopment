@@ -41,9 +41,9 @@ JOB_DESCRIPTION = {
     "min_education": "Bachelor",
     "weights": {
         "skills": 0.40,
-        "experience": 0.30,
+        "experience": 0.25,
         "education": 0.15,
-        "semantic": 0.15
+        "semantic": 0.20
     }
 }
 
@@ -117,15 +117,15 @@ class TalentScoutScoringEngine:
             w["semantic"] * semantic_score
         )
 
-        # Quyết định nhãn tuyển dụng
+        # Quyết định nhãn gợi ý (Human-in-the-Loop: KHÔNG tự động loại bỏ ứng viên)
         if overall >= 80.0 and not has_penalty:
-            verdict = "STRONG_HIRE"
+            verdict = "STRONG_FIT"
         elif overall >= 65.0:
             verdict = "INTERVIEW"
         elif overall >= 50.0:
             verdict = "CONSIDER"
         else:
-            verdict = "REJECT"
+            verdict = "HOLD_FOR_REVIEW"
 
         return {
             "overall_score": round(overall, 1),
@@ -243,9 +243,9 @@ def run_scenario_1():
     print(f"   - Phân loại đề xuất   : [{result['verdict']}]")
     print("   - Phân rã điểm thành phần:")
     print(f"       + Điểm Kỹ năng    (40%): {result['score_breakdown']['skills_score']} đ")
-    print(f"       + Điểm Kinh nghiệm (30%): {result['score_breakdown']['experience_score']} đ")
+    print(f"       + Điểm Kinh nghiệm (25%): {result['score_breakdown']['experience_score']} đ")
     print(f"       + Điểm Học vấn    (15%): {result['score_breakdown']['education_score']} đ")
-    print(f"       + Điểm Ngữ nghĩa  (15%): {result['score_breakdown']['semantic_score']} đ")
+    print(f"       + Điểm Ngữ nghĩa  (20%): {result['score_breakdown']['semantic_score']} đ")
     print(f"   - Kỹ năng trùng khớp  : {', '.join(result['matched_skills'])}")
     print(f"   - Trạng thái phạt     : {'Có phạt' if result['penalty_applied'] else 'Không bị phạt (Đủ kỹ năng bắt buộc)'}")
 
